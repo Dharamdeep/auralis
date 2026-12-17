@@ -1,0 +1,51 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>ICX • Autonomous support</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f4f5f9;color:#17213b;font:16px/1.55 Arial,sans-serif}header{background:white;border-bottom:1px solid #dddfea}nav,main{width:min(1120px,92%);margin:auto}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{padding:15px 0}strong{font-size:20px;letter-spacing:-.6px}i{background:#543bee;color:white;padding:7px;font-style:normal;border-radius:9px}button,select{font:600 14px Arial;padding:12px 16px;border:1px solid #dfe1ec;border-radius:10px;background:white;color:inherit;cursor:pointer}button:hover,button.on{background:#edeaff;color:#5337da}nav button{border:0}small,label{font-weight:bold;font-size:12px;letter-spacing:1px;color:#6355bd}h1{font-size:clamp(32px,4vw,52px);letter-spacing:-2px;line-height:1.08;margin:12px 0}p{color:#57627a;margin:10px 0 24px}main{padding:38px 0}section{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;margin:18px 0}article{background:white;padding:28px;border:1px solid #e1e3ef;border-radius:21px}aside{background:radial-gradient(ellipse at 80% 35%,#393185,transparent 62%),#111632;color:white;padding:30px;border-radius:21px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}aside small,aside p{color:#c5c5ff}svg{width:100%;height:100px}blockquote{margin:0;font:26px/1.36 Georgia;min-height:108px}aside button{background:transparent;color:white;border-color:#666696}button.primary{background:#adf5d9;color:#123638;border:0}article button{display:block;width:100%;text-align:left;margin-top:8px;padding:13px}article button span{display:inline-block;width:35px;color:#7264c4}article button.done{color:#087452;background:#e6faf3}h2{margin:4px 0 14px;letter-spacing:-.7px}footer{font-size:13px;color:#68728a}a{color:#5742bf}input{width:100%;accent-color:#5943ed;margin:16px 0 24px}output{font-weight:bold;color:#5337da}hr{border:0;border-top:1px solid #ffffff33;width:100%}select{max-width:100%}
+@media(max-width:740px){section{grid-template-columns:1fr}article,aside{padding:20px}nav button{padding:9px}main{padding:22px 0}blockquote{font-size:22px}.row{gap:6px}}
+</style>
+<header><nav><a href="./">← Live lab</a><strong><i>ICX</i> &nbsp;Autonomous support</strong><div id=tabs></div><small>● &nbsp; SIMULATION</small></nav></header>
+<main><div id=view></div><footer>Concept demo · Synthetic calls and illustrative costs · No live customer systems connected.</footer></main>
+<script>
+const $=id=>document.getElementById(id)
+let s=0,k=0,t=0,n=2,timer
+const cases=['Device activation','Billing complaint','Identity check failed']
+const data=[
+['I changed laptops. My design app won’t open, and three colleagues need access too.','Customer','Amazon Connect captures the problem. The team request is recorded for later.'],
+['I’ve verified your account through the secure app. Your subscription is active.','ICX','Identity service confirms the caller. The licensing API checks current access.'],
+['Both activations are in use. May I release the one on your old laptop?','ICX','The workflow identifies the old device. No change is allowed without confirmation.'],
+['Yes, please remove the old laptop.','Customer','The gateway validates ownership and runs the reset once with a unique request ID.'],
+['It opens now. Thanks for fixing that.','Customer','The API confirms the new activation and the caller verifies success.'],
+['Yes, please have someone contact me about a team plan.','Customer','After permission and offer checks, ICX records one qualified lead in CRM. No purchase is made.']]
+const billing=[
+['I’ve been charged twice. This is my second call.','Customer','Connect flags a repeat complaint. Sales prompts are suppressed immediately.'],
+['I’ve verified your identity. Let me check both charges.','ICX','A secure sign-in succeeds. Billing records show two entries.'],
+['One charge is pending. I’ll check whether it has settled.','ICX','The ledger distinguishes a pending authorization from a posted charge.'],
+['The bank has released the pending hold. Only one payment settled.','ICX','The workflow reads the updated ledger. No refund is issued.'],
+['I can see the reversal now. That’s sorted.','Customer','The caller confirms the outcome and ICX closes the case.'],
+['I’ve recorded the correction. Thank you for calling.','ICX','Complaint suppression overrides any purchase score. No offer or lead.']]
+const fail=[data[0],['I can’t access my verification app.','Customer','Verification failed. The system blocks account reads, changes and sales.'],['I’ll connect you with account recovery.','ICX','Connect transfers the caller with a minimal summary. Resolution remains open.']]
+const layers=[
+['Amazon Connect','Route voice or chat into self-service. Preserve an immediate transfer path for customer requests or failed checks.'],
+['Adobe Experience Platform','Read customer context once per session. Missing or stale promotional consent blocks offers. Verify current rights in operational systems.'],
+['Amazon Bedrock + knowledge','One conversational assistant interprets the request and retrieves approved guidance. It proposes a specific tool call for the workflow to validate.'],
+['Step Functions + Lambda','Enforce identity, ownership and confirmation before changes. Use request IDs to prevent duplicate actions and reconcile uncertain results before retrying.'],
+['Licensing, billing and CRM','Read back the actual result. Ask the customer to confirm. Escalate unresolved issues with a summary. Only verified resolutions enter the offer check.'],
+['EventBridge + analytics','Publish redacted outcomes asynchronously. Track repeat calls, complaints and incremental conversions against a control group.']]
+let vals=[60,10,20,30]
+function page(x){clearInterval(timer);t=x;$('tabs').innerHTML=['Call demo','Architecture','Business case'].map((a,i)=>'<button class="'+(i==x?'on':'')+'" onclick="page('+i+')">'+a+'</button>').join('')
+$('view').innerHTML='<small>0'+(x+1)+' / 03 &nbsp; · &nbsp; '+['CUSTOMER JOURNEY','SYSTEM DESIGN','WORKLOAD MODEL'][x]+'</small><h1>'+['Resolve first. Then consider an offer.','Who does the work?','How much capacity could ICX free?'][x]+'</h1><p>'+['Follow a simulated call and see why ICX acts, holds back or calls a specialist.','Saurabh’s engine advises an engineer. Here, a workflow executes approved actions and verifies the result.','Explore a 2,000-person L1 operation. Move the sliders to test different assumptions.'][x]+'</p><div id=body></div>'
+if(!x)call();else if(x==1)arch(n);else model()}
+function go(i){clearInterval(timer);k=i;call()}
+function play(){clearInterval(timer);if(k==len-1)k=0;call();timer=setInterval(()=>{k++;if(k==len-1)go(k);else call()},4200)}
+let len
+function call(){let d=[data,billing,fail][s];len=d.length;let [q,a,b]=d[k];let labels=s==2?['Understand request','Block account access','Transfer to specialist']:['Understand request','Authenticate caller','Diagnose issue',s?'Confirm reversal':'Execute approved reset','Verify resolution',s?'Suppress offer':'Capture opted-in lead']
+$('body').innerHTML=`<div class=row><select aria-label="Scenario" onchange="s=this.selectedIndex;go(0)">${cases.map((c,i)=>'<option '+(i==s?'selected':'')+'>'+c+'</option>').join('')}</select><button onclick="go(0)">↺ Restart</button></div>
+<section><aside><div class=row><small>◉ &nbsp; VOICE CALL</small><small>STEP 0${k+1} / 0${len}</small></div>
+<svg viewBox="0 0 510 100" aria-hidden="true">${Array.from({length:102},(_,i)=>{let h=3+Math.abs(Math.sin(i*.31+k)*Math.cos(i*.13))*85*Math.sin(i/102*Math.PI);return '<rect x="'+i*5+'" y="'+(50-h/2)+'" width="3" rx="2" height="'+h+'" fill="'+(i<102*(k+1)/len?'#8cf5d5':'#998aff')+'"/>'}).join('')}</svg>
+<small>${a.toUpperCase()}</small><blockquote aria-live=polite>“${q}”</blockquote><div class=row><button onclick="go(Math.max(0,k-1))">← Back</button><button onclick="go(k)">Pause</button><button onclick="play()">▶ Auto</button><button class=primary onclick="go((k+1)%len)">${k==len-1?'Replay':'Next →'}</button></div></aside>
+<article><small>DECISION TRACE</small>${labels.map((l,i)=>`<button class="${i==k?'on':i<k?'done':''}" onclick="go(${i})"><span>${i<k?'✓':'0'+(i+1)}</span>${l}</button>`).join('')}<p style="margin-bottom:0">${b}</p></article></section>`}
+function arch(i){n=i;$('body').innerHTML=`<section><article><small>SELECT A COMPONENT</small>${layers.map(([l],j)=>`<button class="${j==i?'on':''}" onclick="arch(${j})"><span>0${j+1}</span>${l}</button>`).join('')}</article><aside><small>PROPOSED DESIGN / 0${i+1}</small><h2>${layers[i][0]}</h2>${layers[i][1]}<hr><small>HOW IT SCALES</small><p>Keep session state in DynamoDB. Scale workers independently, cap calls to each backend and queue analytics outside the voice conversation.</p><button onclick="arch((n+1)%6)">Next component →</button></aside></section>`}
+function model(){$('body').innerHTML='<section><article>'+['Workload automated (%)','Annual cost per engineer (₹ lakh)','AI cost per incoming call (₹)','Calls per engineer per day'].map((l,i)=>`<div class=row><label for=r${i}>${l}</label><output id=o${i}></output></div><input type=range min=0 max=${[100,40,150,80][i]} id=r${i} value=${vals[i]} oninput="vals[${i}]=+this.value;calc()">`).join('')+'<button onclick="vals=[60,10,20,30];model()">Reset assumptions</button></article><aside id=result aria-live=polite></aside></section>';calc()}
+function calc(){vals.forEach((v,i)=>$('o'+i).value=v);let [a,b,c,d]=vals,f=a*20,g=f*b/100,h=2000*d*264*c/1e7;$('result').innerHTML=`<small>ANNUAL CAPACITY VALUE LESS AI USAGE</small><h1>₹${(g-h).toFixed(2)} cr</h1><hr>Equivalent workload freed &nbsp; ${f.toLocaleString('en-IN')} FTE<br>Gross capacity value &nbsp; ₹${g.toFixed(2)} cr<br>AI usage &nbsp; ₹${h.toFixed(2)} cr<p>Assumes 264 working days and proportional workload reduction. Capacity may be redeployed. Actual savings depend on staffing, fixed costs and implementation expenses.</p>`}
+page(location.hash==='#architecture'?1:location.hash==='#cost'?2:0)
+</script></html>
