@@ -18,9 +18,17 @@ def home():
     return FileResponse(ROOT / "index.html")
 
 
+@app.get("/metrics/automation")
+async def automation():
+    return app.state.controller.snapshot()
+
+
 @app.get("/{asset}")
 def asset_file(asset: str):
     if asset not in {
+        "scale.html",
+        "scale.js",
+        "automation-worker.js",
         "catalog.js",
         "resilience.js",
         "resilience.html",

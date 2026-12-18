@@ -30,7 +30,7 @@ class Sessions(unittest.TestCase):
 
     def setUp(self):
         with self.pool.connection() as db:
-            db.execute("TRUNCATE sessions, switches, defects CASCADE")
+            db.execute("TRUNCATE outbox_events, sessions, switches, defects CASCADE")
 
     def start(self, **kwargs):
         args = dict(expected_version=0, text="restore my team access", consent=True)
@@ -169,3 +169,46 @@ class Sessions(unittest.TestCase):
             self.assertEqual(
                 db.execute("SELECT count(*) AS n FROM lead_register").fetchone()["n"], 1
             )
+
+    def test_autoscale(self):
+        from spine.runtime import Turn, turn
+
+        # Commit a burst together so the monitor can observe a genuine queue.
+        with self.pool.connection() as db:
+            for _ in range(64):
+                case = turn(db, Turn(expected_version=0, text="activate laptop"))
+                for action in ("verify", "approve"):
+                    case = turn(
+                        db,
+                        Turn(
+                            session_id=case["session_id"],
+                            expected_version=case["version"],
+                            action=action,
+                        ),
+                    )
+        for _ in range(120):
+            stats = self.client.get("/metrics/automation").json()
+            if stats["peak"] > 1 and stats["workers"] == 1 and stats["pending"] == 0:
+                break
+            time.sleep(0.1)
+        self.assertGreater(stats["peak"], 1)
+        self.assertEqual(stats["workers"], 1)
+        with self.pool.connection() as db:
+            self.assertEqual(
+                db.execute(
+                    "SELECT count(*) AS n FROM sessions WHERE stage='confirmation'"
+                ).fetchone()["n"],
+                64,
+            )
+            self.assertEqual(
+                db.execute("SELECT count(*) AS n FROM idempotency_ledger").fetchone()[
+                    "n"
+                ],
+                64,
+            )
+        print(
+            "Automation workers peaked at",
+            stats["peak"],
+            "then settled at",
+            stats["workers"],
+        )

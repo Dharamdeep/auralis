@@ -1,5 +1,7 @@
 # Auralis
 
+[Present live autoscaling](https://dharamdeep.github.io/auralis/scale.html) · [Worker policy and test results](SCALING.md)
+
 [Open the reliability lab](https://dharamdeep.github.io/auralis/resilience.html) · [Three-plane architecture and operating guide](PLATFORM.md)
 
 [Combined architecture and Genesis lab](https://dharamdeep.github.io/auralis/genesis.html) · [Two-case walkthrough](ARCHITECTURE.md#auralis-and-automation-genesis)

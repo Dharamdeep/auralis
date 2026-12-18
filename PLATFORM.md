@@ -1,5 +1,7 @@
 # Auralis reliability lab
 
+[Automation worker scaling](SCALING.md) covers browser and PostgreSQL queue policies and operating limits.
+
 [Run the account-free browser simulation](https://dharamdeep.github.io/auralis/resilience.html). Select false success, run the scenario and expand the evidence. A successful response leaves the entitlement inactive. The device change is reversed and sales is blocked. Try a successful repair and explicitly request a callback.
 
 ## Local execution

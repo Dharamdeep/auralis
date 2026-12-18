@@ -1,12 +1,12 @@
 import asyncio
-import logging
+from .scaling import Autoscaler
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
-from .runtime import process, manifest, signature
+from .runtime import manifest, signature
 
 ROOT = Path(__file__).resolve().parent
 
@@ -32,20 +32,6 @@ def connect(dsn):
     return pool
 
 
-async def worker(pool):
-    def once():
-        with pool.connection() as db:
-            return process(db)
-
-    while True:
-        try:
-            if not await asyncio.to_thread(once):
-                await asyncio.sleep(0.07)
-        except Exception:
-            logging.exception("Worker transaction rolled back")
-            await asyncio.sleep(1)
-
-
 @asynccontextmanager
 async def lifespan(app):
     dsn = os.getenv("AURALIS_DSN")
@@ -62,13 +48,14 @@ async def lifespan(app):
         app.state.cache = Redis.from_url(
             os.environ["VALKEY_URL"], socket_timeout=0.12, socket_connect_timeout=0.12
         )
-    tasks = [asyncio.create_task(worker(pool)) for _ in range(2)]
+    controller = app.state.controller = Autoscaler(pool)
+    monitor = asyncio.create_task(controller.run())
     try:
         yield
     finally:
-        for task in tasks:
-            task.cancel()
-        await asyncio.gather(*tasks, return_exceptions=True)
+        controller.closing = True
+        await monitor
+        await asyncio.gather(*controller.tasks, return_exceptions=True)
         if app.state.cache is not None:
             app.state.cache.close()
         pool.close()
