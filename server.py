@@ -27,6 +27,7 @@ async def automation():
 def asset_file(asset: str):
     if asset not in {
         "scale.html",
+        "site.css", "support.html",
         "scale.js",
         "automation-worker.js",
         "catalog.js",

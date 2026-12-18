@@ -47,8 +47,15 @@
     $('intake').disabled=!free;
     $('follow').hidden=free;
     $('exportCase').disabled=!t;
+    $('intent').textContent=t?'Request · '+({activation:'Activate a device',move:'Move to another device',sync:'Sync a workspace',billing:'Check a payment',storage:'Free up storage',invoice:'Find an invoice',plan:'Check a plan'})[t.intent]:'Waiting for your message';
+    if(t&&!['activation','move','sync','billing','storage','invoice','plan'].includes(t.intent))$('intent').textContent=t.stage==='closed'?'A specialist will help':'More information needed';
+    if(t&&t.stage==='closed')$('intent').textContent=t.resolved?'Issue resolved':'Sent to a specialist';
+    $('workshop').hidden=!n&&kind!=='sync';
+    if(n===1)$('workshop').open=true;
+    $('saved').hidden=!leads.length;
+    if(row?.lead)$('saved').open=true;
     $('caseTitle').textContent=t?row.channel+' · '+row.id:'Ready for a request';
-    $('intent').textContent=t?'Support intent · '+t.intent+' / '+row.result:'';
+
     $('conversation').replaceChildren();
     for(const [who,msg] of t?.chat||[]){
       const p=document.createElement('p'),b=document.createElement('b');
@@ -61,7 +68,7 @@
     if(t&&['auth','approve','check'].includes(t.stage)&&!t.team&&!t.optout){
       $('actions').insertAdjacentHTML('beforeend',button('expand','Add context · Three colleagues need access'));
     }
-    $('signal').textContent=!t?'Waiting for a conversation':t.hold||t.optout?'Sales follow-up suppressed':t.team?'Shared access · potential team plan':t.space?'Storage capacity · check usage after repair':'No sales signal yet';
+    $('signal').textContent=row?.lead?'Callback requested. See the saved lead below.':t?.stage==='closed'?'No sales follow-up.':!t?'Waiting for a conversation':t.hold||t.optout?'Sales follow-up suppressed':t.team?'Shared access · potential team plan':t.space?'Storage capacity · check usage after repair':'No sales signal yet';
     $('trace').textContent=t?[row.channel+' · '+row.mode+' · confirmed',...t.events.map(([v,m])=>v+'  '+m),
       ...(row.lead?['Opt-in recorded · '+row.lead.owner+' · '+row.lead.id]:[])].join('\n'):'Waiting for a request';
     $('catalog').innerHTML=Object.entries(registry).map(([k,r])=>'<div>'+(r.source||'Approved combination')+'<br><b>'+r.title+'</b><br>'+r.steps.join(' → ')+' · verify '+r.key+(k==='move'?' + used':'')+'</div>').join('');

@@ -49,12 +49,12 @@ button:disabled{opacity:.55;cursor:default}
 .sessions div:after{content:"↕";position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:24px;line-height:36px;color:var(--gold)}
 .agent{width:100%;justify-content:center;text-align:center;font-size:22px;padding:12px}
 @media(max-width:550px){.sessions{gap:4px;font-size:12px}.agent{font-size:17px;gap:6px}}
-</style>
-<nav><a href="./">Auralis</a><a href="#design">Architecture</a><a href="#demo">Contact center demo</a><a href="./#lab">Support lab</a><a href="resilience.html">Reliability lab</a><a href="architecture.html">Trace viewer</a><a href="tour.html">Call demo</a><a href="tour.html#cost">Business case</a><a href="scale.html">Autoscaling</a></nav>
+details{margin-top:16px}summary{cursor:pointer;font-weight:bold}details p{font-size:16px}.dark summary{color:#ffca49}#saved{margin-top:18px}#demo{scroll-margin-top:10px}</style>
+<link rel="stylesheet" href="site.css"><nav class="sitebar" aria-label="Main"><a href="./">Auralis</a><a href="./#demo">Try the demo</a><a href="genesis.html">How it works</a><a href="scale.html">Scaling</a><a href="tour.html#cost">Business case</a></nav>
 <header><div class="wrap"><div><div style="font:600 17px/1.4 Arial;max-width:420px;text-wrap:balance"><strong style="display:block;letter-spacing:3px;font-size:22px;margin-bottom:4px">AURALIS</strong><b style="color:#ffb500">Au</b>tonomous <b style="color:#ffb500">R</b>esolution <b style="color:#ffb500">A</b>nd <b style="color:#ffb500">L</b>ead <b style="color:#ffb500">I</b>ntelligence <b style="color:#ffb500">S</b>ystem</div>
 <h1>Autonomous contact center<br><em>and lead generation</em></h1>
 <p>Each customer gets a continuous conversation with Auralis. Behind the scenes, automation workers handle requests in parallel and scale with demand. Each conversation keeps its own history, permissions and progress.</p>
-<a class="cta" href="#demo">Try the demo &nbsp; ↓</a> <a class="cta" style="background:white" href="scale.html">Watch autoscaling →</a></div>
+<a class="cta" href="#demo">Try your own request ↓</a> <a class="cta" style="background:white" href="scale.html">Watch demand rise →</a></div>
 <div class="tracks" role="group" aria-label="Independent customer conversations handled in parallel by Auralis">
 <div class="sessions"><div>Customer A<span>Voice</span></div><div>Customer B<span>Chat</span></div><div>Customer C<span>Email</span></div><div>Customer D<span>Web</span></div></div>
 <div class="agent"><svg width="32" height="28" viewBox="0 0 32 28" aria-hidden="true"><path d="M2 12v4M9 6v16M16 2v24M23 7v14M30 12v4" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Auralis AI · Parallel conversations</div>
@@ -62,33 +62,9 @@ button:disabled{opacity:.55;cursor:default}
 <div><h3>Listens for needs</h3><p>The agent listens throughout the conversation for unmet needs and buying signals.</p><div class="choices"><button data-note="The agent listens for needs beyond the immediate support request.">Listen for needs</button><button data-note="The agent identifies possible expansion or upgrade needs. Interest alone does not authorize a sales call.">Detect intent</button></div></div>
 <div><h3>Generates a lead</h3><p>After resolution, the agent suggests relevant options and asks before routing a lead to sales.</p><div class="choices"><button data-note="After the customer confirms resolution, the agent checks contact preferences and explains relevant options.">Suggest options</button><button data-note="If the customer asks for a callback, record the need, assign a sales owner and set a 24-hour follow-up deadline. A decline closes the case without a lead.">Log the lead</button></div></div>
 </div><div id="insight" aria-live="polite">Select a step to see how Auralis handles it for each customer.</div></div></div></header>
-<main><div class="wrap" style="padding:30px 0"><h2>Autonomous service, with human oversight</h2><p>Auralis automatically handles routine requests using approved workflows. Customers authorize sensitive changes. Specialists handle exceptions, and engineering and security approve new automations. A separate service evaluates offers only after the customer confirms the fix. Sales receives a lead only with permission.</p>
-<details style="margin:20px 0"><summary style="cursor:pointer;font-weight:bold">How does Auralis handle more customers at once?</summary><p>Each conversation has its own case record. When a customer pauses, a worker can help someone else. The next available worker can pick up the conversation from its saved record. Auralis automatically adds automation workers as tasks queue up and retires idle workers when demand falls.</p><p>In a local test, 32 request threads opened 2,000 separate sessions in 3.9 seconds. A test with 2,000 simultaneous live calls is still needed to establish voice capacity.</p></details><a class="cta" href="resilience.html">Test a failed repair →</a> <a href="https://github.com/Dharamdeep/auralis/blob/main/PLATFORM.md">View system design ↗</a></div>
-<section class="pale" id="design"><div class="wrap">
-<h2>Four ways Genesis handles support</h2>
-<p>The agent verifies identity and chooses a repair path. It checks the result with the customer and sends unresolved issues to a specialist. Prevention draws on outcomes from every path.</p>
-<div class="flow methods">
-<article><b>Reuse</b>Find an approved solution from past cases. Ask permission, release the old laptop activation and verify the available seat.</article>
-<article><b>Compose</b>When a device move also requires a cache cleanup, combine those approved actions and check both changes.</article>
-<article><b>Create</b>Guide the customer through an unfamiliar issue. Test the confirmed solution and return it to the repository after independent approval.</article>
-<article><b>Prevent</b>Flag repeated failures for root cause review. For example, investigate why retired laptops keep consuming seats.</article></div>
-<h2>How the agent spots a need during the call</h2>
-<div class="flow">
-<article><b>Identify a need</b>While the agent helps with activation, the caller adds, “Three colleagues need access too.” The agent flags a possible need for shared access.</article>
-<article><b>Check eligibility</b>After resolution, check contact preferences. Skip the offer if the customer opted out or has a complaint.</article>
-<article><b>Ask permission</b>Explain individual access and managed team seats. Ask whether the caller wants a sales callback. A decline ends the conversation.</article>
-<article><b>Route to sales</b>Record the request, assign it to team sales and set a 24-hour follow-up deadline.</article></div>
-<h2>How the repository grows</h2>
-<div class="flow">
-<article><b>Capture</b>When a customer confirms that the agent’s guidance worked, capture the steps for review.</article>
-<article><b>Test</b>Replay the candidate against affected, healthy and restricted accounts.</article>
-<article><b>Review</b>Engineering and security review the same repair. A rejection keeps it out of service.</article>
-<article><b>Release ↗</b>Add the approved version to the repository. Future cases still require fresh authorization.</article></div>
-<b>Prevention</b> · Review repeated issues across both paths and assign the underlying defect to a service owner.
-</div></section>
-<section id="demo"><div class="wrap">
-<div class="row"><h2>Try Auralis across four channels</h2><button data-event="reset">Reset lab ↺</button></div>
-<p>Play the sample call or send a fictional request. The agent handles intent detection, repair selection and sales routing. You play the customer and control permissions. All accounts and actions are simulated. <a href="https://github.com/Dharamdeep/auralis#voice-and-channel-demo">Local voice setup ↗</a></p>
+<main><section id="demo"><div class="wrap">
+<div class="row"><h2>Try your own request</h2><button data-event="reset">Start over ↺</button></div>
+<p>Play the sample or choose a channel. Check the message, send it and answer as the customer. Use fictional details only.</p>
 <div class="split"><div class="panel">
 <fieldset id="intake"><legend>Choose a channel</legend>
 <div id="tabs"><button>Voice</button><button>Chat</button><button>Web</button><button>Email</button></div>
@@ -101,14 +77,21 @@ button:disabled{opacity:.55;cursor:default}
 <div id="notice" role="status"></div></fieldset>
 <div id="follow" hidden><label>Customer reply<textarea id="reply" rows="2" maxlength="400"></textarea></label><button id="sendReply">Send reply</button></div>
 <div id="conversation"></div><div id="actions"></div>
-<h3>Repair workshop</h3><div id="factory"></div><pre id="reviewLog" style="color:#333"></pre><a id="fullDesk" hidden href="http://127.0.0.1:8090/#contact">Open the full local Genesis desk ↗</a></div>
-<div class="panel dark"><h3 id="caseTitle">Ready for a request</h3><p id="intent"></p><h3>Live sales signal</h3><p id="signal"></p><h3>Decision trace</h3><pre id="trace"></pre><button id="exportCase">Download case evidence</button><h3>Case history</h3><div id="history"></div><small>PREVENTION REVIEW</small><p id="prevent"></p></div></div>
-<div class="panel"><h3>Sales leads</h3>
+<details id="workshop"><summary>Save a new fix for future calls</summary><div id="factory"></div><pre id="reviewLog" style="color:#333"></pre><a id="fullDesk" hidden href="http://127.0.0.1:8090/#contact">Open the full local Genesis desk ↗</a></details></div>
+<div class="panel dark"><h3>What Auralis understands</h3><p id="intent"></p><h3>Possible sales need</h3><p id="signal"></p><details><summary>See the steps behind this decision</summary><p id="caseTitle"></p><pre id="trace"></pre><button id="exportCase">Download case evidence</button><h3>Case history</h3><div id="history"></div><small>PREVENTION REVIEW</small><p id="prevent"></p></details></div></div>
+<details class="panel" id="saved"><summary>Saved callback requests</summary>
 <p>Opted-in leads stay in this browser across reloads and lab resets. Case history and workshop releases last until reload or reset. No real messages or calls are sent.</p>
-<div id="leads"></div><button id="exportLeads">Download leads</button><button id="clearLeads">Clear saved leads</button></div></div></section>
-<section class="pale"><div class="wrap"><h2>Automation repository</h2><p>The demo starts with three approved examples from fictional case history and one combined workflow. Each entry lists its approved operations and the account fields checked after execution. Watch for a new entry after publishing the sync repair.</p><div id="catalog"></div>
-<a href="architecture.html">Inject a failed repair in the trace viewer →</a></div></section></main>
-<footer class="dark"><div class="wrap row"><a href="https://github.com/Dharamdeep/auralis/blob/main/ARCHITECTURE.md">Technical design ↗</a><a href="https://github.com/Dharamdeep/auralis">Source code ↗</a><a href="https://github.com/Dharamdeep/automation-genesis">Standalone Genesis service ↗</a></div></footer>
+<div id="leads"></div><button id="exportLeads">Download leads</button><button id="clearLeads">Clear saved leads</button></details></div></section>
+<section class="pale" id="design"><div class="wrap"><h2>How Auralis solves problems</h2>
+<p>The agent verifies identity and chooses a repair path. It checks the result with the customer and sends unresolved issues to a specialist. Prevention draws on outcomes from every path.</p>
+<div class="flow methods">
+<article><b>Reuse</b>Find an approved solution from past cases. Ask permission, release the old laptop activation and verify the available seat.</article>
+<article><b>Compose</b>When a device move also requires a cache cleanup, combine those approved actions and check both changes.</article>
+<article><b>Create</b>Guide the customer through an unfamiliar issue. Test the confirmed solution and return it to the repository after independent approval.</article>
+<article><b>Prevent</b>Flag repeated failures for root cause review. For example, investigate why retired laptops keep consuming seats.</article></div>
+<details><summary>See the approved fixes</summary><p>The demo starts with three approved examples from fictional case history and one combined workflow. Each entry lists its approved operations and the account fields checked after execution. Watch for a new entry after publishing the sync repair.</p><div id="catalog"></div>
+<a href="architecture.html">Inspect a repair step by step →</a></details><details><summary>What happens if the fix fails?</summary><p>Auralis stops the repair and passes the case to a specialist. The customer gets help without a sales pitch.</p><a href="resilience.html">Test a failed repair →</a></details></div></section></main>
+<footer class="dark"><div class="wrap row"><a href="resilience.html">Test a failed repair</a><a href="support.html">More practice cases</a><a href="architecture.html">Technical walkthrough</a><a href="https://github.com/Dharamdeep/auralis">Source code ↗</a></div></footer>
 <script src="engine.js"></script><script src="catalog.js"></script><script src="genesis.js"></script><script src="desk.js"></script><script>
 const steps=document.querySelectorAll('[data-note]');
 steps.forEach(step=>{

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-api="off">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auralis | Support sandbox</title>
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="site.css"><nav class="sitebar" aria-label="Main"><a href="./">Auralis</a><a href="./#demo">Try the demo</a><a href="genesis.html">How it works</a><a href="scale.html">Scaling</a><a href="tour.html#cost">Business case</a></nav><main id="labView">
+<div class="row"><small id="runtime"></small><small>SYNTHETIC ACCOUNTS ONLY</small></div>
+<h1>Support <span>lab</span></h1>
+<p>Describe an issue in your own words. Watch the system diagnose it, request permission and verify the outcome.</p>
+<div class="row controls"><select aria-label="Demo customer" id="customer">
+<option value="maya">Maya Rao · Device limit</option><option value="dev">Dev Shah · Double charge</option><option value="ira">Ira Roy · Storage full</option><option value="sam">Sam Patel · Sign-in failure</option></select>
+<button id="reset">↻ New session</button><button id="sound">Voice off</button><button id="export">Download log ↓</button></div>
+<div id="warning" role="alert"></div>
+<section>
+<article>
+<div class="row"><b>Conversation</b><small id="stage"></small></div>
+<div id="chat" aria-live="polite"></div>
+<div id="actions"></div>
+<form><input aria-label="Customer message" id="msg" maxlength="500" placeholder="Type your request…" required><button type="button" id="mic">Dictate</button><button class="go">Send ↑</button></form>
+<div class="row foot"><button id="human">Request specialist</button><button id="receipt" hidden>Download receipt</button></div>
+</article>
+<aside><div class="row"><b>Account simulator</b><small id="identity"></small></div>
+<div id="stats"></div><div id="policy"></div>
+<hr><b>Execution log</b><div id="events" aria-live="polite"></div>
+<hr><b>Cases &amp; leads</b><div id="records"></div></aside>
+</section>
+<p class="note">This sandbox uses a local intent classifier and controlled workflows. Each new session resets the fictional account. Dictation may send audio to your browser’s speech service. Use fictional details only.</p>
+<div style="background:#f4f4f2;padding:24px;margin-top:25px;border-left:5px solid #ffb500"><h2>How much work remains?</h2><p>Run six fictional requests through the same engine as the support lab. Inspect the outcomes before modelling a larger team.</p><button class="launch" id="batch">Run six cases</button> <a href="tour.html#cost" style="display:inline-block;padding:14px">Test staffing targets →</a><div id="report" aria-live="polite"></div></div></main>
+<script src="engine.js"></script><script src="lab.js"></script></html>
