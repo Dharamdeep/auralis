@@ -1,7 +1,7 @@
 "use strict";
 const el=id=>document.getElementById(id);
 const api=document.documentElement.dataset.api==='on';
-const cache=api?'resolveflow-api-session':'resolveflow-local-v2';
+const cache=api?'auralis-api-session':'auralis-local-v2';
 let state,sid,busy=false,sound=false,rec;
 const samples={maya:'My team and I can’t activate my laptop',dev:'My card was charged twice',ira:'My cloud storage is full',sam:'I need a copy of my invoice'};
 const actions={auth:{verify:'Approve demo sign-in',fail:'Decline sign-in'},approve:{approve:'Confirm action',reject:'Decline'},check:{fixed:'Yes, resolved',retry:'Still unresolved'},offer:{lead:'Request a callback',reject:'No thanks'},closed:{reset:'Try another request'}};
@@ -81,7 +81,7 @@ async function send(event,text=''){
 function download(name,text){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
-el('export').onclick=()=>download('resolveflow-log.json',JSON.stringify(state,null,2));
+el('export').onclick=()=>download('auralis-log.json',JSON.stringify(state,null,2));
 el('receipt').onclick=()=>download('sample-receipt.txt','Fictional receipt\n'+state.receipt);
 el('customer').onchange=el('reset').onclick=()=>send('reset');
 el('human').onclick=()=>send('human');

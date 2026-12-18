@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 
 ROOT = Path(__file__).resolve().parent
 DB = ROOT / "sessions.sqlite3"
-app = FastAPI(title="ResolveFlow sandbox")
+app = FastAPI(title="Auralis sandbox")
 
 
 class New(BaseModel):

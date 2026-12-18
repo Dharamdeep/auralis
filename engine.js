@@ -26,7 +26,7 @@ const profiles={
 function start(id){
   if(!Object.hasOwn(profiles,id))throw Error('Unknown account');
   return {id,profile:{...profiles[id]},stage:'ask',verified:false,records:[],events:[],version:0,
-    chat:[['ResolveFlow','What can I help with today? Use a fictional request or try an example below.']]};
+    chat:[['Auralis','What can I help with today? Use a fictional request or try an example below.']]};
 }
 // Replace these ports in a trusted runtime. Each turn operates on a private state snapshot.
 const adapters={
@@ -60,7 +60,7 @@ function eligible(s,p){return p.consent===true&&!s.hold&&!s.optout&&!s.offeredBe
 function turn(state,event,text='',ports=adapters){
   const s=structuredClone(state);
   const log=message=>s.events.push([s.version,message]);
-  const say=(stage,msg)=>{s.stage=stage;s.chat.push(['ResolveFlow',msg]);return s};
+  const say=(stage,msg)=>{s.stage=stage;s.chat.push(['Auralis',msg]);return s};
   const hand=reason=>{
     const ref=ports.record(s,'Case',reason);
     log(reason+' · '+ref);
