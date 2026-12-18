@@ -75,7 +75,7 @@ Local development only. Do not expose this API to the internet. Session IDs gran
 
 A single workflow owns each supported request. It checks identity, reads the relevant record, asks for approval, applies one bounded change and verifies the result. Specialists take unsupported or disputed cases. A verified resolution plus permission can create an opt-in sales handoff with an owner and 24-hour deadline. In the lab, simulate a win or loss under Cases & leads. Only a win records sample revenue. Amounts are fixed examples, not price quotes. There is no real CRM, outbound contact or cross-session revenue attribution.
 
-Use **Run six cases** to inspect the traces from six independent in-browser fixtures. The [staffing calculator](https://dharamdeep.github.io/auralis/tour.html#cost) uses separate assumptions. Durable resolution equals the automated share times the fraction that stays resolved. Multiply the remaining share by 2,000 and the relative specialist effort, round up, then add oversight staff. Compare against 500 and 200 remaining roles. Validate these hypotheses with a controlled pilot, repeat contacts within seven days, customer satisfaction, queue peaks, actual handling minutes and closed sales.
+Use **Run six cases** to inspect the traces from six independent in-browser fixtures.
 
 ## License
 
