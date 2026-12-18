@@ -53,26 +53,26 @@ button:disabled{opacity:.55;cursor:default}
 <div class="customer" style="font-size:20px;font-weight:bold;min-width:190px">Customer</div>
 <div class="talk" aria-label="Two-way conversation">↑↓</div>
 <div class="agent"><svg width="32" height="28" viewBox="0 0 32 28" aria-hidden="true"><path d="M2 12v4M9 6v16M16 2v24M23 7v14M30 12v4" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Auralis AI agent</div>
-<div class="lanes"><div><small>01 / SUPPORT</small><h3>Resolves the issue</h3><p>The agent uses Automation Genesis to find and verify a fix.</p><div class="choices"><button data-note="The agent selects an approved fix from past cases, requests permission and checks the result.">Reuse</button><button data-note="The agent combines approved actions and verifies each change.">Compose</button><button data-note="The agent guides the customer through an unfamiliar issue. A confirmed solution enters testing and review before release.">Create</button><button data-note="The agent flags recurring issues so a service owner can investigate the underlying cause.">Prevent</button></div></div>
-<div><small>02 / INTENT</small><h3>Listens for needs</h3><p>The agent listens throughout the conversation for unmet needs and buying signals.</p><div class="choices"><button data-note="The agent listens for needs beyond the immediate support request.">Listen for needs</button><button data-note="The agent identifies possible expansion or upgrade needs. Interest alone does not authorize a sales call.">Detect intent</button></div></div>
-<div><small>03 / SALES</small><h3>Generates a lead</h3><p>After resolution, the agent suggests relevant options and asks before routing a lead to sales.</p><div class="choices"><button data-note="After the customer confirms resolution, the agent checks contact preferences and explains relevant options.">Suggest options</button><button data-note="If the customer asks for a callback, record the need, assign a sales owner and set a 24-hour follow-up deadline. A decline closes the case without a lead.">Log the lead</button></div></div>
+<div class="lanes"><div><h3>Resolves the issue</h3><p>The agent uses Automation Genesis to find and verify a fix.</p><div class="choices"><button data-note="The agent selects an approved fix from past cases, requests permission and checks the result.">Reuse</button><button data-note="The agent combines approved actions and verifies each change.">Compose</button><button data-note="The agent guides the customer through an unfamiliar issue. A confirmed solution enters testing and review before release.">Create</button><button data-note="The agent flags recurring issues so a service owner can investigate the underlying cause.">Prevent</button></div></div>
+<div><h3>Listens for needs</h3><p>The agent listens throughout the conversation for unmet needs and buying signals.</p><div class="choices"><button data-note="The agent listens for needs beyond the immediate support request.">Listen for needs</button><button data-note="The agent identifies possible expansion or upgrade needs. Interest alone does not authorize a sales call.">Detect intent</button></div></div>
+<div><h3>Generates a lead</h3><p>After resolution, the agent suggests relevant options and asks before routing a lead to sales.</p><div class="choices"><button data-note="After the customer confirms resolution, the agent checks contact preferences and explains relevant options.">Suggest options</button><button data-note="If the customer asks for a callback, record the need, assign a sales owner and set a 24-hour follow-up deadline. A decline closes the case without a lead.">Log the lead</button></div></div>
 </div><div id="insight" aria-live="polite">Select a step to see how the same agent handles it during the conversation.</div></div></div></header>
 <main>
 <section class="pale" id="design"><div class="wrap">
-<small>01 &nbsp; / &nbsp; AUTOMATION GENESIS</small><h2>Four ways Genesis handles support</h2>
+<h2>Four ways Genesis handles support</h2>
 <p>The agent verifies identity and chooses a repair path. It checks the result with the customer and sends unresolved issues to a specialist. Prevention draws on outcomes from every path.</p>
 <div class="flow methods">
-<article><b>01 · Reuse</b>Find an approved solution from past cases. Ask permission, release the old laptop activation and verify the available seat.</article>
-<article><b>02 · Compose</b>When a device move also requires a cache cleanup, combine those approved actions and check both changes.</article>
-<article><b>03 · Create</b>Guide the customer through an unfamiliar issue. Test the confirmed solution and return it to the repository after independent approval.</article>
-<article><b>04 · Prevent</b>Flag repeated failures for root cause review. For example, investigate why retired laptops keep consuming seats.</article></div>
-<small>02 &nbsp; / &nbsp; LEAD GENERATION</small><h2>How the agent spots a need during the call</h2>
+<article><b>Reuse</b>Find an approved solution from past cases. Ask permission, release the old laptop activation and verify the available seat.</article>
+<article><b>Compose</b>When a device move also requires a cache cleanup, combine those approved actions and check both changes.</article>
+<article><b>Create</b>Guide the customer through an unfamiliar issue. Test the confirmed solution and return it to the repository after independent approval.</article>
+<article><b>Prevent</b>Flag repeated failures for root cause review. For example, investigate why retired laptops keep consuming seats.</article></div>
+<h2>How the agent spots a need during the call</h2>
 <div class="flow">
 <article><b>Identify a need</b>While the agent helps with activation, the caller adds, “Three colleagues need access too.” The agent flags a possible need for shared access.</article>
 <article><b>Check eligibility</b>After resolution, check contact preferences. Skip the offer if the customer opted out or has a complaint.</article>
 <article><b>Ask permission</b>Explain individual access and managed team seats. Ask whether the caller wants a sales callback. A decline ends the conversation.</article>
 <article><b>Route to sales</b>Record the request, assign it to team sales and set a 24-hour follow-up deadline.</article></div>
-<small>03 &nbsp; / &nbsp; OFFLINE ENGINEERING</small><h2>How the repository grows</h2>
+<h2>How the repository grows</h2>
 <div class="flow">
 <article><b>Capture</b>When a customer confirms that the agent’s guidance worked, capture the steps for review.</article>
 <article><b>Test</b>Replay the candidate against affected, healthy and restricted accounts.</article>
@@ -80,10 +80,10 @@ button:disabled{opacity:.55;cursor:default}
 <article><b>Release ↗</b>Add the approved version to the repository. Future cases still require fresh authorization.</article></div>
 <b>Prevention</b> · Review repeated issues across both paths and assign the underlying defect to a service owner.
 </div></section>
-<section id="demo"><div class="wrap"><div class="row"><small>04 &nbsp; / &nbsp; INTERACTIVE PROOF OF CONCEPT</small><button data-event="reset">Reset lab ↺</button></div>
-<h2>One agent across four channels</h2>
+<section id="demo"><div class="wrap">
+<div class="row"><h2>One agent across four channels</h2><button data-event="reset">Reset lab ↺</button></div>
 <p>Play the sample call or send a fictional request. The agent handles intent detection, repair selection and sales routing. You play the customer and control permissions. All accounts and actions are simulated. <a href="https://github.com/Dharamdeep/auralis#voice-and-channel-demo">Local voice setup ↗</a></p>
-<div class="split"><div class="panel"><small>01 / CUSTOMER DESK</small>
+<div class="split"><div class="panel">
 <fieldset id="intake"><legend>Choose a channel</legend>
 <div id="tabs"><button>Voice</button><button>Chat</button><button>Web</button><button>Email</button></div>
 <label>Example request<select id="pick"></select></label>
@@ -96,11 +96,11 @@ button:disabled{opacity:.55;cursor:default}
 <div id="follow" hidden><label>Customer reply<textarea id="reply" rows="2" maxlength="400"></textarea></label><button id="sendReply">Send reply</button></div>
 <div id="conversation"></div><div id="actions"></div>
 <h3>Repair workshop</h3><div id="factory"></div><pre id="reviewLog" style="color:#333"></pre><a id="fullDesk" hidden href="http://127.0.0.1:8090/#contact">Open the full local Genesis desk ↗</a></div>
-<div class="panel dark"><small>02 / AUTONOMOUS AGENT</small><h3 id="caseTitle">Ready for a request</h3><p id="intent"></p><h3>Live sales signal</h3><p id="signal"></p><h3>Decision trace</h3><pre id="trace"></pre><button id="exportCase">Download case evidence</button><h3>Case history</h3><div id="history"></div><small>PREVENTION REVIEW</small><p id="prevent"></p></div></div>
-<div class="panel"><small>03 / LOCAL SALES REGISTER</small><h3>Sales leads</h3>
+<div class="panel dark"><h3 id="caseTitle">Ready for a request</h3><p id="intent"></p><h3>Live sales signal</h3><p id="signal"></p><h3>Decision trace</h3><pre id="trace"></pre><button id="exportCase">Download case evidence</button><h3>Case history</h3><div id="history"></div><small>PREVENTION REVIEW</small><p id="prevent"></p></div></div>
+<div class="panel"><h3>Sales leads</h3>
 <p>Opted-in leads stay in this browser across reloads and lab resets. Case history and workshop releases last until reload or reset. No real messages or calls are sent.</p>
 <div id="leads"></div><button id="exportLeads">Download leads</button><button id="clearLeads">Clear saved leads</button></div></div></section>
-<section class="pale"><div class="wrap"><small>05 &nbsp; / &nbsp; RELEASED WORKFLOWS</small><h2>Automation repository</h2><p>The demo starts with three approved examples from fictional case history and one combined workflow. Each entry lists its approved operations and the account fields checked after execution. Watch for a new entry after publishing the sync repair.</p><div id="catalog"></div>
+<section class="pale"><div class="wrap"><h2>Automation repository</h2><p>The demo starts with three approved examples from fictional case history and one combined workflow. Each entry lists its approved operations and the account fields checked after execution. Watch for a new entry after publishing the sync repair.</p><div id="catalog"></div>
 <a href="architecture.html">Inject a failed repair in the trace viewer →</a></div></section></main>
 <footer class="dark"><div class="wrap row"><a href="https://github.com/Dharamdeep/auralis/blob/main/ARCHITECTURE.md">Technical design ↗</a><a href="https://github.com/Dharamdeep/auralis">Source code ↗</a><a href="https://github.com/Dharamdeep/automation-genesis">Standalone Genesis service ↗</a></div></footer>
 <script src="engine.js"></script><script src="genesis.js"></script><script src="desk.js"></script><script>
