@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auralis | Automation Genesis</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:17px/1.5 Arial,sans-serif;color:#191919;--gold:#ffb500}
+.wrap,nav{width:min(1160px,90%);margin:auto}nav,.row{display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:space-between}nav{padding:18px 0}a{color:inherit;text-decoration:none;font-weight:bold}a:hover{text-decoration:underline}nav a:first-child{font-size:31px;letter-spacing:-2px;margin-right:auto;border-bottom:5px solid var(--gold)}
+header,.dark{background:#181918;color:white}header .wrap,.split{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center}header .wrap{padding:60px 0}h1,h2,h3{line-height:1.04;letter-spacing:-.045em;margin:16px 0}h1{font-size:clamp(44px,5.6vw,82px)}h2{font-size:clamp(34px,4vw,55px)}h3{font-size:27px}em,header small,.dark small{color:var(--gold);font-style:normal}small{font:bold 12px Arial;letter-spacing:2px}header p{color:#ddd;max-width:460px;margin-bottom:28px}button,.cta{background:var(--gold);display:inline-block;border:none;color:black;font:bold 16px Arial;padding:15px 20px;cursor:pointer;margin:4px 6px 4px 0}button+button{background:#eee}button:hover,.cta:hover{background:#ffd46a}
+section{padding:54px 0}.pale{background:#f3f3f0}.flow,#catalog{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin:30px 0}.flow article,#catalog div{padding:18px;background:white;border-top:5px solid var(--gold);position:relative}.flow article:not(:last-child):after{content:'→';position:absolute;right:-25px;top:40%;font-size:24px}.flow b{display:block;font-size:21px;margin-bottom:6px}.split{align-items:start;gap:24px;grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:26px;border:1px solid #ddd}select{width:100%;padding:12px;font:inherit;background:white;color:black}#conversation b{display:block;font-size:13px;text-transform:uppercase}pre{white-space:pre-wrap;font:14px/1.7 monospace;color:#ffce52}#catalog{grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}#catalog div{font-size:15px}svg{width:100%}footer{padding:30px 0}#factory{border-left:5px solid var(--gold);padding-left:18px}
+@media(max-width:800px){header .wrap,.split,.flow{grid-template-columns:1fr;gap:24px}.flow article:not(:last-child):after{content:'↓';top:100%;right:50%;line-height:1}nav{font-size:14px;gap:12px}nav a:first-child{width:100%;border:none}header .wrap,section{padding:32px 0}.panel{padding:16px}select{font-size:15px}}
+</style>
+<nav><a href="./">Auralis</a><a href="#design">Architecture</a><a href="#demo">Genesis lab</a><a href="./#lab">Support lab</a><a href="architecture.html">Trace viewer</a><a href="tour.html">Call demo</a><a href="tour.html#cost">Business case</a></nav>
+<header><div class="wrap"><div><small>AURALIS &nbsp; / &nbsp; AUTOMATION GENESIS</small>
+<h1>One repair.<br><em>Many future calls.</em></h1>
+<p>See how a specialist’s fix becomes an approved automation. Run the same issue twice and compare who resolves it.</p>
+<a class="cta" href="#demo">Run the two cases &nbsp; ↓</a></div>
+<svg viewBox="0 0 520 388" role="img" aria-label="Auralis sends issues to Genesis. Approved repairs go to verification. Missing repairs go to specialists and return through review for future cases.">
+<defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#444"/></pattern><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path fill="#ffb500" d="M0 0L6 3L0 6Z"/></marker></defs>
+<rect width="520" height="388" fill="url(#grid)"/>
+<g stroke="#ffb500" stroke-width="2" fill="none" marker-end="url(#arrow)"><path d="M260 67V119"/><path d="M155 162H105V247"/><path d="M365 162H415V247"/><path d="M415 306V351H260V205" stroke-dasharray="6 4"/></g>
+<g fill="#202120" stroke="#999"><rect x="165" y="10" width="190" height="57"/><rect x="10" y="248" width="190" height="58"/><rect x="320" y="248" width="190" height="58"/></g><rect x="155" y="120" width="210" height="84" fill="#ffb500"/>
+<g text-anchor="middle" font-weight="bold" font-size="19" fill="white"><text x="260" y="45">Auralis intake</text><text x="260" y="155" fill="black" font-size="25">Genesis</text><text x="260" y="181" fill="black" font-size="16">Repair repository</text><text x="105" y="284">Run + verify</text><text x="415" y="284">Specialist</text><g fill="#ffb500" font-size="14"><text x="58" y="197">Match</text><text x="464" y="197">Missing</text><text x="338" y="375">Test · review · release</text></g></g></svg></div></header>
+<main>
+<section class="pale" id="design"><div class="wrap">
+<small>01 &nbsp; / &nbsp; LIVE REQUEST</small><h2>How a case gets resolved</h2>
+<div class="flow">
+<article><b>Auralis</b>Understand the request and verify the customer before accessing the account.</article>
+<article><b>Genesis</b>Reuse a released repair or combine approved steps in a permitted sequence.</article>
+<article><b>Verification</b>Ask permission, apply the change and read the account again. Escalate a mismatch.</article>
+<article><b>Follow-up</b>Confirm the fix. If a need exists and consent allows, ask before creating a sales lead.</article></div>
+<small>02 &nbsp; / &nbsp; OFFLINE ENGINEERING</small><h2>How the repository grows</h2>
+<div class="flow">
+<article><b>Capture</b>A specialist owns the first case. Record the steps that fixed it.</article>
+<article><b>Test</b>Replay the candidate against affected, healthy and restricted accounts.</article>
+<article><b>Review</b>Engineering and security review the same repair. A rejection keeps it out of service.</article>
+<article><b>Release ↗</b>Add the approved version to the repository. Future cases still require fresh authorization.</article></div>
+<b>Prevention</b> · Review repeated issues across both paths and assign the underlying defect to a service owner.
+</div></section>
+<section id="demo"><div class="wrap"><div class="row"><small>03 &nbsp; / &nbsp; INTERACTIVE PROOF OF CONCEPT</small><button data-event="reset">Reset lab ↺</button></div>
+<h2>Try the same request twice</h2><p>Start with workspace sync. Verify identity, follow the repair workshop, then repeat the request. All data, approvals and actions are simulated. Reloading clears this lab.</p>
+<div class="split" aria-live="polite"><div class="panel"><small>01 / CUSTOMER DESK</small><h3>Incoming request</h3><select id="pick" aria-label="Sample request"></select><div id="conversation"></div><div id="actions"></div>
+<h3>Repair workshop</h3><div id="factory"></div></div>
+<div class="panel dark"><small>02 / ENGINEERING</small><h3>Decision trace</h3><pre id="trace"></pre><h3>Case history</h3><div id="history"></div><small>PREVENTION REVIEW</small><p id="prevent"></p></div></div></div></section>
+<section class="pale"><div class="wrap"><small>04 &nbsp; / &nbsp; RELEASED WORKFLOWS</small><h2>Automation repository</h2><p>Each entry lists its approved operations and the account fields checked after execution. Watch for a new entry after publishing the sync repair.</p><div id="catalog"></div>
+<a href="architecture.html">Inject a failed repair in the trace viewer →</a></div></section></main>
+<footer class="dark"><div class="wrap row"><a href="https://github.com/Dharamdeep/auralis/blob/main/ARCHITECTURE.md">Technical design ↗</a><a href="https://github.com/Dharamdeep/auralis">Source code ↗</a><a href="https://github.com/Dharamdeep/automation-genesis">Standalone Genesis service ↗</a></div></footer>
+<script src="engine.js"></script><script src="genesis.js"></script></html>

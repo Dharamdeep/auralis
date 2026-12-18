@@ -77,6 +77,6 @@ def home():
 
 @app.get("/{asset}")
 def asset_file(asset: str):
-    if asset not in {"architecture.html", "replay.js", "tour.html", "engine.js", "lab.js", "lab.css"}:
+    if asset not in {"genesis.html", "genesis.js", "architecture.html", "replay.js", "tour.html", "engine.js", "lab.js", "lab.css"}:
         raise HTTPException(404)
     return FileResponse(ROOT / asset)

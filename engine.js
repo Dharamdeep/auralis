@@ -29,21 +29,36 @@ function start(id){
     chat:[['Auralis','What can I help with today? Use a fictional request or try an example below.']]};
 }
 // Replace these ports in a trusted runtime. Each turn operates on a private state snapshot.
+// Approved demo recipes. The release lab supplies its own session-scoped lookup.
+const catalog={
+ release:{title:'Release old device',key:'slots',target:()=>1,msg:'Old laptop released. Try activating again.',steps:['release']},
+ reverse:{title:'Reverse duplicate',key:'charges',target:()=>1,msg:'Duplicate reversed. One payment remains.',steps:['reverse']},
+ cleanup:{title:'Clear cache',key:'used',target:p=>p.used-p.trash,msg:'Cache cleared. Try uploading again.',steps:['cleanup']}
+};
+function executePlan(p,steps){
+  const copy={...p};
+  for(const step of steps){
+    if(step==='release'&&copy.slots===2)copy.slots--;
+    else if(step==='reverse'&&copy.charges===2)copy.charges--;
+    else if(step==='cleanup'&&copy.trash>0&&copy.used>=copy.trash){copy.used-=copy.trash;copy.trash=0}
+    else if(step==='refresh'&&copy.sync==='stale')copy.sync='ready';
+    else return false;
+  }
+  Object.assign(p,copy);
+  return true;
+}
 const adapters={
   identity:(s,event)=>event==='verify' && s.id!=='sam',
   profile:s=>({...s.profile}),
   intent:classify,
-  diagnose:(s,key)=>({slots:s.profile.slots,charges:s.profile.charges,used:s.profile.used,
+  diagnose:(s,key)=>({sync:s.profile.sync,slots:s.profile.slots,charges:s.profile.charges,used:s.profile.used,
     trash:s.profile.trash,plan:'Studio Individual · active',invoice:'INV-10'+Object.keys(profiles).indexOf(s.id)+' · ₹1,499 · paid'})[key],
   apply(s,op){
     if(!s.verified || s.stage!=='approve'||s.op!==op)throw Error('Unauthorized');
-    const p=s.profile;
-    if(op==='release'&&p.slots===2)p.slots--;
-    else if(op==='reverse'&&p.charges===2)p.charges--;
-    else if(op==='cleanup'&&p.trash>0){p.used-=p.trash;p.trash=0}
-    else return false;
-    return true;
+    const recipe=this.lookup(op);
+    return !!recipe && executePlan(s.profile,recipe.steps);
   },
+  lookup:op=>Object.hasOwn(catalog,op)?catalog[op]:null,
   record(s,type,reason){
     if(type==='Lead'&&(!s.resolved||!s.verified||s.stage!=='offer'||!eligible(s,this.profile(s))))throw Error('Lead blocked');
     const ref=type+' #'+s.id.toUpperCase()+'-'+s.version;
@@ -113,6 +128,12 @@ function turn(state,event,text='',ports=adapters){
     if(!ports.identity(s,event))return hand('Identity check failed');
     s.verified=true;log('Demo identity verified · '+s.id);
     switch(s.intent){
+      case 'sync':
+      case 'move':{
+        const plan=ports.lookup(s.intent);
+        if(!plan)return hand('No approved repair');
+        return propose(s.intent,plan.title+'?');
+      }
       case 'activation':return read('slots')===2?propose('release','Both seats are occupied. Release the old laptop activation and keep the desktop active?'):hand('Activation limit is not the cause');
       case 'billing':return read('charges')===2?propose('reverse','Two identical ₹1,499 payments settled. Reverse only the duplicate in the demo ledger?'):say('check','I found one settled payment. Does that explain the charge?');
       case 'invoice':s.receipt=read('invoice');return say('check',s.receipt+'. You can download the receipt below. Is that what you needed?');
@@ -122,12 +143,17 @@ function turn(state,event,text='',ports=adapters){
   }
   if(event==='reject'&&s.stage==='approve')return hand('Change declined');
   if(s.stage==='approve'&&event==='approve'){
-    const [key,target,msg]={release:['slots',1,'Old laptop released. Try activating again.'],reverse:['charges',1,'Duplicate reversed. One payment remains.'],cleanup:['used',read('used')-read('trash'),'Cache cleared. Try uploading again.']}[s.op];
+    const recipe=ports.lookup(s.op);
+    if(!recipe)return hand('Repair unavailable');
+    const {key,msg,steps}=recipe;
+    const target=recipe.target(s.profile);
+    const expectedUsed=s.profile.used-s.profile.trash;
+    log('Genesis · '+steps.join(' → '));
     const before=read(key);
     if(!ports.apply(s,s.op))return hand('Action refused by service');
     s.executed=s.op;
     const after=read(key);log(key+' · '+before+' → '+after);
-    if(after!==target)return hand('Read-back failed');
+    if(after!==target || (s.op==='move' && read('used')!==expectedUsed))return hand('Read-back failed');
     return say('check',msg+' Is the issue resolved?');
   }
   if(s.stage==='check'&&event==='retry')return hand('Customer reports unresolved issue');
@@ -150,7 +176,7 @@ function turn(state,event,text='',ports=adapters){
   throw Error('Event out of sequence');
 }
 if(typeof module!=='undefined'){
-  module.exports={start,turn,adapters,classify};
+  module.exports={catalog,executePlan,start,turn,adapters,classify};
   if(require.main===module){
     const x=JSON.parse(require('node:fs').readFileSync(0,'utf8'));
     process.stdout.write(JSON.stringify(x.state?turn(x.state,x.event,x.text):start(x.id)));

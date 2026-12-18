@@ -39,3 +39,33 @@ for(const i of [0,1,2]){
 }
 for(const i of [3,4,5])assert.equal(replay(i).state.records[0].status,'Open');
 console.log('Replay checks passed');
+
+{
+  const {createLab,sandbox}=require('./genesis');
+  assert(!sandbox(['release','refresh']));
+  const lab=createLab();
+  lab.open('sync');
+  lab.send('verify');
+  assert.equal(lab.view.ticket.stage,'closed');
+  assert.equal(lab.view.phase,1);
+  assert.throws(()=>lab.review('publish'));
+  for(const a of ['capture','test','engineering','reject'])lab.review(a);
+  assert(!lab.view.registry.sync);
+  for(const a of ['capture','test','engineering','security','publish'])lab.review(a);
+  assert.equal(lab.view.ticket.profile.sync,'stale');
+  lab.open('sync');
+  lab.send('fail');
+  assert.equal(lab.view.ticket.profile.sync,'stale');
+  lab.open('sync');
+  for(const a of ['verify','approve','fixed','lead'])lab.send(a);
+  assert.equal(lab.view.ticket.profile.sync,'ready');
+  assert(lab.view.ticket.records[0].signal);
+  lab.open('move');
+  lab.send('verify');
+  lab.send('approve');
+  assert.equal(lab.view.ticket.profile.slots,1);
+  assert.equal(lab.view.ticket.profile.used,68);
+  assert.equal(lab.view.ticket.stage,'check');
+  assert(!createLab().view.registry.sync);
+  console.log('Genesis checks passed');
+}

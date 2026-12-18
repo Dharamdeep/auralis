@@ -1,5 +1,8 @@
 # Auralis
 
+[Combined architecture and Genesis lab](https://dharamdeep.github.io/auralis/genesis.html) · [Two-case walkthrough](ARCHITECTURE.md#auralis-and-automation-genesis)
+
+
 [Architecture lab](https://dharamdeep.github.io/auralis/architecture.html) · [System design](ARCHITECTURE.md)
 *Resolve autonomously. Grow intelligently.*
 
