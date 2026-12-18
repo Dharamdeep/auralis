@@ -1,4 +1,6 @@
 # Auralis architecture
+
+[Current execution service, event contract and rollout](PLATFORM.md). The following flows describe the browser demo.
 ## Auralis and Automation Genesis
 
 [Run the two-case walkthrough](https://dharamdeep.github.io/auralis/genesis.html#demo). Choose workspace sync. Verify identity, confirm the guided fix, answer the callback question and follow the workshop through release. Send the same request again, verify identity, authorize the change and confirm the result. Decline the callback to see suppression. Reset to try rejecting a draft.
@@ -86,7 +88,7 @@ A specialist can be requested during any open conversation. A closed support con
 |---|---|---|
 | Public support lab | lab.js calls engine.js in the browser | Tab session storage |
 | Architecture lab | replay.js supplies synthetic events and wraps the adapters to capture actual reads, writes and outcomes | In memory with optional JSON export |
-| Local support lab | FastAPI accepts events, loads the server snapshot and invokes Node for each transition | SQLite conditional update by session ID and expected version |
+| Local reliability lab | FastAPI and persistent Python workers | PostgreSQL expected version, operation ledger and transactional outbox |
 | Guided call and calculator | tour.html uses prepared narratives and a separate staffing model | Page memory |
 
 The browser demo is untrusted. Account panels expose fixture values for teaching even before sign-in. Run server.py only on localhost. Browser dictation may use an external speech provider. Text-only testing needs no keys or paid services.
@@ -98,7 +100,7 @@ Choose Device activation and Service reports false success. The adapter accepts 
 ## Proposed deployment
 
 1. Convert authenticated channel events into a session ID, unique event ID, expected version and typed input. Authenticate operators separately. Bind requests to tenant, customer and device. Enforce access before exposing account facts.
-2. Run stateless API workers with durable workflows and a transactional database. Replace process-per-turn Node execution with a long-running worker. Keep media handling outside the workflow. Optional local speech and language models must pass held-out accuracy and latency tests.
+2. Run stateless API workers with durable workflows and a transactional database. Benchmark persistent workers under load. Keep media handling outside the workflow. Optional local speech and language models must pass held-out accuracy and latency tests.
 3. Add retrieval over approved, versioned knowledge with citations and tenant filters. Combine guidance with authoritative live telemetry. Escalate conflicting evidence. Current diagnostics are rules only.
 4. Put mutations behind an independent policy service and least-privilege adapters. Record approval against exact parameters. Persist an operation key before calling external systems. Reconcile unknown outcomes before retries. A local version check alone cannot prevent duplicate external writes.
 5. Use an outbox to publish redacted outcome events. Deduplicate leads, recheck channel permission and apply contact frequency limits. Route exceptions with context, track follow-up deadlines and link closed deals to original contact IDs.

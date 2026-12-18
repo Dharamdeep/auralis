@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auralis | Reliability lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:17px/1.5 Arial,sans-serif;color:#191919;--gold:#ffb500}a{color:inherit;font-weight:bold;text-decoration:none}a:hover{text-decoration:underline}nav,.wrap{max-width:1150px;width:90%;margin:auto}nav,.row{display:flex;align-items:center;flex-wrap:wrap;gap:20px;justify-content:space-between}nav{padding:18px 0;font-size:16px}nav a:first-child{margin-right:auto;font-size:30px;border-bottom:5px solid var(--gold);letter-spacing:-2px}
+header{background:#191a19;color:white;padding:46px 0}h1,h2,h3{line-height:1.05;letter-spacing:-.04em;margin:14px 0}h1{font-size:clamp(40px,5vw,72px)}h2{font-size:clamp(30px,4vw,46px)}h3{font-size:25px}em,header small{font-style:normal;color:var(--gold)}small{font:bold 12px Arial;letter-spacing:1.5px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:28px 0}article{padding:22px;background:#272827;border-top:4px solid var(--gold);position:relative}article+article:before{content:"→";position:absolute;left:-24px;top:45%;color:var(--gold);font-size:23px}article p{color:#ddd;margin-bottom:0}
+main{padding:40px 0}button,select{font:bold 16px Arial;padding:14px;border:none;cursor:pointer;max-width:100%;background:var(--gold)}button:disabled{opacity:.5}select{background:white;border:1px solid #aaa;width:100%}label{display:block;font-weight:bold}section{display:grid;grid-template-columns:2fr 3fr;gap:24px;margin:24px 0}section>div{background:#f3f3ef;padding:24px;min-width:0}section>div+div{background:#1b1c1b;color:white}#trace{padding-left:22px}li{padding:6px}li::marker{color:var(--gold)}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}details{padding:14px 0}summary{cursor:pointer;font-weight:bold}#mode{border-left:4px solid var(--gold);padding-left:12px}footer{padding:28px 0;border-top:1px solid #ddd}
+@media(max-width:800px){.grid,section{grid-template-columns:1fr}article+article:before{content:"↓";top:-32px;left:50%}nav{gap:12px}section>div{padding:16px}}
+</style>
+<nav><a href="./">Auralis</a><a href="genesis.html">Architecture</a><a href="genesis.html#demo">Contact center demo</a><a href="architecture.html">Trace viewer</a><a href="tour.html#cost">Business case</a></nav>
+<header><div class="wrap"><small>RELIABILITY LAB</small><h1>One agent. <em>Three separate roles.</em></h1>
+<p>A customer asks to restore access and mentions a growing team. When can the agent offer a callback?</p>
+<div class="grid">
+<article><small>CONVERSATION</small><h3>Understand the request</h3><p>Capture the issue and possible need for more seats. The conversation cannot change the account or create a lead directly.</p></article>
+<article><small>EXECUTION</small><h3>Prove the fix worked</h3><p>Check identity and approval. Release a device, restore access, then read the account again. Ask the customer to confirm.</p></article>
+<article><small>COMMERCIAL INTELLIGENCE</small><h3>Decide whether to offer</h3><p>Only a verified resolution triggers scoring. Check consent, recent contacts and the control group before asking for a callback.</p></article>
+</div><a href="#test">Test a failure ↓</a></div></header>
+<main class="wrap" id="test">
+<h2>Would you trust a success response?</h2>
+<p id="mode">Browser simulation · no account or API key required</p>
+<section><div>
+<label>Choose a scenario<select id="scenario">
+<option value="none">Successful repair</option><option value="false-success">False success · no change</option><option value="timeout">Timeout during restore</option><option value="outage">Conversation service offline</option><option value="repeat">Repeat via email within 72 hours</option><option value="holdout">Commercial control group</option><option value="no">No marketing permission</option></select></label>
+<p>Run a fictional chat with simulated sign-in, repair approval and confirmation when successful. The customer decides separately about a callback.</p>
+<button id="run">Run scenario →</button>
+<p id="result" role="status">Ready to test</p>
+<div id="choice" hidden><button id="yes">Request callback</button> <button id="no">Decline</button></div>
+</div><div><small>CASE EVIDENCE</small><h3 id="outcome">Waiting for a request</h3><ol id="trace"></ol><details><summary>Inspect account changes and handoff</summary><pre id="evidence"></pre></details></div></section>
+<h2>What changes at scale?</h2>
+<p>Each session owns its state. Workers can serve many sessions while the database rejects duplicate approvals. The target is 2,000 simultaneous interactions. Live voice capacity and latency still require a representative load test.</p>
+<details><summary>How does the agent stop a bad repair?</summary>In the Python sandbox, a failed check stops the plan. The worker reverses verified steps when the account still matches the expected state. A specialist receives the conversation, attempted actions and differences. Five or more operations with at least 40% failures in the latest 20 pause that repair type or the whole service.</details>
+<details><summary>How are outcomes counted?</summary>A repeat request for the same verified customer and issue within 72 hours flags the earlier resolution for review across channels. A stable 10% customer holdout receives no offer. Comparing actual revenue across randomized groups requires outcome data beyond this sandbox.</details>
+<details><summary>What runs here?</summary>GitHub Pages demonstrates the decisions with local JavaScript fixtures. Launch the free Python service locally to run the same scenarios against PostgreSQL, inspect persisted actions and test concurrent requests. Accounts, sales and external system changes remain synthetic.</details>
+</main><footer><div class="wrap row"><a href="https://github.com/Dharamdeep/auralis/blob/main/PLATFORM.md">System diagram and local setup ↗</a><a href="genesis.html#demo">Explore all four channels →</a></div></footer>
+<script src="catalog.js"></script><script src="resilience.js"></script></html>

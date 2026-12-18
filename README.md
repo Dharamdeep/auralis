@@ -1,5 +1,7 @@
 # Auralis
 
+[Open the reliability lab](https://dharamdeep.github.io/auralis/resilience.html) · [Three-plane architecture and operating guide](PLATFORM.md)
+
 [Combined architecture and Genesis lab](https://dharamdeep.github.io/auralis/genesis.html) · [Two-case walkthrough](ARCHITECTURE.md#auralis-and-automation-genesis)
 
 ## Voice and channel demo
@@ -45,7 +47,7 @@ Voice output uses speech synthesis. Dictation fills the text box for review befo
 
 ## Run locally
 
-GitHub Pages loads engine.js in the browser and stores each session in sessionStorage. New session and account changes start fresh fixtures. To run the same UI with server-owned state, install Node.js 22+ and Python 3.11+ and run from the repository root:
+GitHub Pages runs browser simulations. For the PostgreSQL reliability lab use Python 3.12 on Linux or macOS with a supported pgserver wheel. Node is only needed for the JS tests.
 
     python -m venv .venv
     source .venv/bin/activate
@@ -54,9 +56,7 @@ GitHub Pages loads engine.js in the browser and stores each session in sessionSt
     python -m unittest test_api
     python -m uvicorn server:app --host 127.0.0.1 --port 8000
 
-On Windows use .venv\Scripts\activate instead of source. Open http://127.0.0.1:8000 and /docs for the interactive API. SQLite persists JSON snapshots including the profile, messages, records and ordered events in sessions.sqlite3. Sessions are isolated even for the same fixture. Save the session ID to retrieve an earlier snapshot. There is no automatic deletion.
-
-POST /api/sessions with {"id":"maya"}. GET /api/sessions/{sid} reads state. POST to that same session URL with {"version":0,"event":"message","text":"activate my laptop"}. Continue with the returned version and events verify, approve and fixed. Stale versions return 409. Out-of-order events return 422. The server calls the same JS engine through Node per turn. No browser-provided account snapshot is accepted.
+Open http://127.0.0.1:8000/resilience.html and /docs. The legacy /api/sessions interface was retired. Use POST /turn and GET /case/{session_id}. The support and channel demos remain browser labs.
 
 ## Replaceable boundaries
 

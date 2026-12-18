@@ -23,6 +23,11 @@ function route(text){
 }
 function createLab(){
   const registry={...core.catalog,move:{title:'Release old device and clear cache',steps:['release','cleanup'],key:'slots',target:()=>1,msg:'Old device released and cache cleared.'}};
+  const release=typeof module==='undefined'?approvedCatalog:require('./catalog.js');
+  for(const [name,recipe] of Object.entries(registry)){
+    recipe.steps=[...release.plans[name]];
+    recipe.source=(recipe.source||'Approved combination')+' · v'+release.version;
+  }
   let ticket,kind,phase=0,history=[],draft;
   const reviews=[];
   const ports={...core.adapters,lookup:k=>Object.hasOwn(registry,k)?registry[k]:null,
