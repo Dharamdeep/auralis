@@ -1,7 +1,7 @@
 # Auralis architecture
 ## Auralis and Automation Genesis
 
-[Run the two-case walkthrough](https://dharamdeep.github.io/auralis/genesis.html#demo). Choose workspace sync. Verify the request and follow the workshop through release. Send the same request again, verify identity, authorize the change and confirm the result. Decline the callback to see suppression. Reset to try rejecting a draft.
+[Run the two-case walkthrough](https://dharamdeep.github.io/auralis/genesis.html#demo). Choose workspace sync. Verify identity, confirm the guided fix, answer the callback question and follow the workshop through release. Send the same request again, verify identity, authorize the change and confirm the result. Decline the callback to see suppression. Reset to try rejecting a draft.
 
 ```mermaid
 flowchart TD
@@ -18,8 +18,13 @@ flowchart TD
   I -->|Accepted| J[Demo lead with owner and deadline]
   I -->|Declined| K[Close]
   G -->|No| K
-  C -->|Missing| H
-  H --> L[Capture specialist repair]
+  A --> S[Listen for needs throughout support]
+  S --> G
+  T[Approved historical cases] --> C
+  C -->|Missing sync repair| U[Guide customer]
+  U -->|Unresolved| H
+  U -->|Customer confirms| G
+  U -->|Customer confirms| L[Capture guided steps]
   L --> M[Sandbox replay]
   M -->|Passed| N[Engineering and security review]
   N -->|Approved and published| C
@@ -31,7 +36,7 @@ flowchart TD
 
 - engine.js owns the shared state machine, baseline repair catalog, synthetic operations and customer confirmation. Invoice and plan inquiries are read-only. The combined migration executes two allowed operations on a private copy and checks both resulting values.
 - genesis.js implements the [Genesis four-layer design](https://github.com/Dharamdeep/automation-genesis/blob/main/docs/architecture.md) in the browser. It extends the catalog for this page only. The standalone Python Genesis service is independent. The sample picker supplies the sync and migration intents. Existing scenarios use the text classifier.
-- The workshop captures one predefined refresh operation and tests three fixtures. Reviews are simulated role buttons. Publication changes only the current page's in-memory registry. No model generates executable code. The original case stays with support. Repeated request counts trigger prevention suggestions, without changing any live system.
+- The workshop captures one predefined refresh operation and tests three fixtures. Reviews are simulated role buttons. Publication changes only the current page's in-memory registry. No model generates executable code. The original sync case uses customer-confirmed guidance. Only future cases run the published action. Repeated request counts trigger prevention suggestions, without changing any live system.
 - For deployment, replace the local registry and apply adapter with a trusted ticket service. Bind approvals to the exact account, request, policy and recipe version. Enforce independent reviewer identities, signed releases, durable case IDs and audit history outside the browser. Test safe retries, compensation and rollback on each connected service. Keep offline authoring isolated from live credentials.
 - Measure repeat contacts, specialist minutes, verified completion and incorrect actions by version before making staffing decisions.
 

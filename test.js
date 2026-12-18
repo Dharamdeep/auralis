@@ -46,7 +46,10 @@ console.log('Replay checks passed');
   const lab=createLab();
   lab.open('sync');
   lab.send('verify');
-  assert.equal(lab.view.ticket.stage,'closed');
+  assert.equal(lab.view.ticket.stage,'check');
+  assert.equal(lab.view.phase,0);
+  lab.send('fixed');
+  lab.send('reject');
   assert.equal(lab.view.phase,1);
   assert.throws(()=>lab.review('publish'));
   for(const a of ['capture','test','engineering','reject'])lab.review(a);
@@ -68,4 +71,22 @@ console.log('Replay checks passed');
   assert.equal(lab.view.ticket.stage,'check');
   assert(!createLab().view.registry.sync);
   console.log('Genesis checks passed');
+}
+
+{
+ const {createLab}=require('./genesis');
+ const l=createLab();
+ l.open('release');
+ l.send('verify');
+ assert(!l.view.ticket.team);
+ l.send('message','Three colleagues need access too.');
+ assert(l.view.ticket.team);
+ assert(!l.view.history[0].lead);
+ for(const a of ['approve','fixed','lead'])l.send(a);
+ assert.equal(l.view.history[0].lead.owner,'Team sales');
+ l.open('sync');
+ l.send('verify');
+ l.send('retry');
+ assert.equal(l.view.phase,0);
+ assert.equal(l.view.history[1].result,'Specialist');
 }

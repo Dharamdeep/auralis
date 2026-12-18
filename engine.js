@@ -30,11 +30,19 @@ function start(id){
 }
 // Replace these ports in a trusted runtime. Each turn operates on a private state snapshot.
 // Approved demo recipes. The release lab supplies its own session-scoped lookup.
-const catalog={
+const templates={
  release:{title:'Release old device',key:'slots',target:()=>1,msg:'Old laptop released. Try activating again.',steps:['release']},
  reverse:{title:'Reverse duplicate',key:'charges',target:()=>1,msg:'Duplicate reversed. One payment remains.',steps:['reverse']},
  cleanup:{title:'Clear cache',key:'used',target:p=>p.used-p.trash,msg:'Cache cleared. Try uploading again.',steps:['cleanup']}
 };
+// Synthetic reviewed ticket history. Only known templates can be activated.
+const pastCases=[
+  {id:'H-104',fix:'release',approved:true},
+  {id:'H-218',fix:'reverse',approved:true},
+  {id:'H-331',fix:'cleanup',approved:true}
+];
+const catalog=Object.fromEntries(pastCases.filter(c=>c.approved&&Object.hasOwn(templates,c.fix))
+  .map(c=>[c.fix,{...templates[c.fix],source:c.id}]));
 function executePlan(p,steps){
   const copy={...p};
   for(const step of steps){
@@ -102,15 +110,25 @@ function turn(state,event,text='',ports=adapters){
   if(event==='human'||/\b(human|agent|specialist|representative|person)\b/i.test(text))return hand('Specialist requested');
   if(/complain|angry|frustrat|terrible|upset|unhappy|fraud|refund|charged twice/i.test(text))s.hold=true;
   if(/no (offers|sales|marketing)|unsubscribe|opt out|don.t (call|sell|contact)|stop marketing/i.test(text))s.optout=true;
+  if(event==='message'&&s.stage!=='offer'){
+    const previous=s.team;
+    if(/\b(team|colleagues|staff|coworkers|employees|seats)\b/i.test(text)){
+      s.team=!/\b(no|without|not|don't|do not) (a |any |need )?(team|seats|colleagues|staff|employees)\b/i.test(text);
+      if(s.team!==previous)log(s.team?'Sales signal · shared access':'Shared access signal withdrawn');
+    }
+    if(/more storage|extra space|storage full|running out of space/i.test(text)&&!s.space){
+      s.space=true;log('Sales signal · storage capacity');
+    }
+  }
   if(event==='message'&&s.stage!=='ask'){
     if(s.stage==='offer'&&(s.hold||s.optout||/^no\b/i.test(text)))return say('closed','No callback requested. This conversation is closed.');
     if(/^no\b/i.test(text)&&s.stage==='check')return hand('Resolution disputed');
     if(/^no\b/i.test(text)&&s.stage==='approve')return hand('Change declined');
     log('Awaiting explicit selection');
+    if(s.team&&!state.team)return say(s.stage,'I’ve noted that your colleagues need access too. Let’s finish resolving your request first. Please choose an option below.');
     return say(s.stage,'Please use the confirmation buttons below. You can request a specialist at any time.');
   }
   if(s.stage==='ask'&&event==='message'){
-    s.team=/\b(team|colleagues|staff|coworkers|employees|seats)\b/i.test(text)&&!/\b(no|without|not)\b/i.test(text);
     s.intent=ports.intent(text);
     log('Intent · '+s.intent);
     if(s.intent==='unknown'){
@@ -123,7 +141,11 @@ function turn(state,event,text='',ports=adapters){
     return say('auth','Please use the simulated sign-in below. Never enter real account credentials.');
   }
   const read=k=>ports.diagnose(s,k);
-  function propose(op,msg){s.op=op;log('Pending approval · '+op);return say('approve',msg)}
+  function propose(op,msg){
+    const recipe=ports.lookup(op);
+    if(!recipe)return hand('Repair unavailable');
+    log('Repository · '+(recipe.source||'Approved combination')+' · '+recipe.title);
+    s.op=op;log('Pending approval · '+op);return say('approve',msg)}
   if(s.stage==='auth'&&['verify','fail'].includes(event)){
     if(!ports.identity(s,event))return hand('Identity check failed');
     s.verified=true;log('Demo identity verified · '+s.id);
@@ -131,6 +153,11 @@ function turn(state,event,text='',ports=adapters){
       case 'sync':
       case 'move':{
         const plan=ports.lookup(s.intent);
+        if(!plan&&s.intent==='sync'){
+          s.guided=true;
+          log('No approved repair · read-only guidance');
+          return say('check','Your workspace index is stale. Save open files, open Workspace settings, choose Refresh index and reopen the workspace. Can you see your latest files now?');
+        }
         if(!plan)return hand('No approved repair');
         return propose(s.intent,plan.title+'?');
       }
@@ -163,7 +190,8 @@ function turn(state,event,text='',ports=adapters){
     const offer=s.team?'Studio Teams':p.used>=90?'200 GB storage':null;
     if(offer&&eligible(s,p)){
       s.offer=offer;log('Eligible · '+offer);
-      return say('offer','Glad that worked. Would you like a callback about '+offer+'? No purchase will be made.');
+      const advice=s.team?'You mentioned shared access. You can keep your individual plan for one user or use Studio Teams to manage seats for colleagues.':'You still use '+p.used+' GB of 100 GB. You could archive older files or upgrade to 200 GB for more space.';
+      return say('offer',advice+' Would you like a sales callback about '+offer+'? No purchase will be made.');
     }
     log(s.hold?'Service hold':s.optout||!p.consent?'Marketing suppressed':'No relevant offer');
     return say('closed','Resolved. No sales follow-up scheduled.');

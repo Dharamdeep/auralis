@@ -18,11 +18,12 @@ const $=id=>document.getElementById(id)
 let s=0,k=0,t=0,n=2,timer
 const cases=['Device activation','Billing complaint','Identity check failed']
 const data=[
-['I changed laptops. My design app won’t open, and three colleagues need access too.','Customer','Channel adapter captures the problem. The team request is recorded for later.'],
+['I changed laptops. My design app won’t open, and three colleagues need access too.','Customer','The AI agent hears two needs at once. It searches past activation cases and flags shared access as a possible sales opportunity.'],
 ['I’ve verified your account through the secure app. Your subscription is active.','Auralis','Identity service confirms the caller. The licensing API checks current access.'],
 ['Both activations are in use. May I release the one on your old laptop?','Auralis','The workflow identifies the old device. No change is allowed without confirmation.'],
 ['Yes, please remove the old laptop.','Customer','The gateway validates ownership and runs the reset once with a unique request ID.'],
 ['It opens now. Thanks for fixing that.','Customer','The API confirms the new activation and the caller verifies success.'],
+['You mentioned three colleagues. You can keep individual access or manage seats together in a team plan. Would you like a sales callback?','Auralis','The agent checks consent and explains options that fit the earlier request.'],
 ['Yes, please have someone contact me about a team plan.','Customer','After permission and offer checks, Auralis records one qualified lead in CRM. No purchase is made.']]
 const billing=[
 ['I’ve been charged twice. This is my second call.','Customer','The assistant flags a repeat complaint. Sales prompts are suppressed immediately.'],
@@ -55,7 +56,7 @@ function load(){
 function go(i){clearInterval(timer);playing=false;k=i;call()}
 function play(){clearInterval(timer);if(k===len-1)k=0;playing=true;call();timer=setInterval(()=>{if(k+1===len-1)go(k+1);else{k++;call()}},5200)}
 let len
-function call(){let d=[data,billing,fail][s];len=d.length;let [q,a,b]=d[k];let labels=s==2?['Understand request','Block account access','Transfer to specialist']:['Understand request','Authenticate caller','Diagnose issue',s?'Confirm reversal':'Execute approved reset','Verify resolution',s?'Suppress offer':'Capture opted-in lead']
+function call(){let d=[data,billing,fail][s];len=d.length;let [q,a,b]=d[k];let labels=s==2?['Understand request','Block account access','Transfer to specialist']:['Understand request','Authenticate caller','Diagnose issue',s?'Confirm reversal':'Execute approved reset','Verify resolution',s?'Suppress offer':'Recommend options',...s?[]:['Capture opted-in lead']]
  $('dialog').innerHTML='<div class="row tag"><span>'+a+'</span><span>Step '+(k+1)+' of '+len+'</span></div><blockquote>“'+q+'”</blockquote>'
  $('toggle').textContent=playing?'Pause':'Play';$('next').textContent=k===len-1?'Replay':'Next →';$('back').disabled=k===0
  $('steps').innerHTML=labels.map((l,i)=>'<button onclick="go('+i+')" class="'+(k===i?'active':'')+'"><span>0'+(i+1)+'</span>'+l+'</button>'+(k===i?'<p>'+b+'</p>':'')).join('')
