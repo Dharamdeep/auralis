@@ -1,7 +1,7 @@
 "use strict";
 // Small supervised, multinomial naive Bayes router. Only intents, never permissions.
 const examples = {
-  activation:"activate activation license licence device devices computer machine laptop install installations expired access blocked photoshop open launch activation activation sign in",
+  activation:"activate activation license licence device devices computer machine laptop install installations expired access blocked software open launch activation activation sign in",
   billing:"double twice duplicate charged charges charge card payment payments twice deducted overcharged refund duplicate billed money",
   invoice:"invoice invoices receipt receipts pdf tax statement copy bill download invoice receipt",
   storage:"space full quota storage capacity disk cloud storage upload sync files limit gigabytes storage",
@@ -26,7 +26,7 @@ const profiles={
 function start(id){
   if(!Object.hasOwn(profiles,id))throw Error('Unknown account');
   return {id,profile:{...profiles[id]},stage:'ask',verified:false,records:[],events:[],version:0,
-    chat:[['ICX','What can I help with today? Use a fictional request or try an example below.']]};
+    chat:[['ResolveFlow','What can I help with today? Use a fictional request or try an example below.']]};
 }
 // Replace these ports in a trusted runtime. Each turn operates on a private state snapshot.
 const adapters={
@@ -47,7 +47,12 @@ const adapters={
   record(s,type,reason){
     if(type==='Lead'&&(!s.resolved||!s.verified||s.stage!=='offer'||!eligible(s,this.profile(s))))throw Error('Lead blocked');
     const ref=type+' #'+s.id.toUpperCase()+'-'+s.version;
-    s.records.push({ref,reason,intent:s.intent||'unclassified',action:s.executed||'none'});
+    const sales=type==='Lead';
+    const owner=sales?(s.team?'Team sales':'Storage sales'):(s.verified?'Technical support':'Account triage');
+    const created=Date.now();
+    s.records.push({ref,reason,intent:s.intent||'unclassified',action:s.executed||'none',
+      owner,created,due:created+86400000,status:'Open',value:0,source:'Support',
+      signal:sales?(s.team?'Team request and callback consent':'High usage and callback consent'):null});
     return ref;
   }
 };
@@ -55,13 +60,25 @@ function eligible(s,p){return p.consent===true&&!s.hold&&!s.optout&&!s.offeredBe
 function turn(state,event,text='',ports=adapters){
   const s=structuredClone(state);
   const log=message=>s.events.push([s.version,message]);
-  const say=(stage,msg)=>{s.stage=stage;s.chat.push(['ICX',msg]);return s};
+  const say=(stage,msg)=>{s.stage=stage;s.chat.push(['ResolveFlow',msg]);return s};
   const hand=reason=>{
     const ref=ports.record(s,'Case',reason);
     log(reason+' · '+ref);
     return say('closed',reason+'. '+ref+' is in the simulated specialist queue. No offer will be made.');
   };
   const labels={verify:'Approve demo sign-in',fail:'Decline sign-in',approve:'Confirm action',reject:'Decline',fixed:'Yes, resolved',retry:'Still unresolved',lead:'Request a callback',human:'Talk to a specialist'};
+  if(event==='outcome'){
+    const item=s.records.at(-1);
+    if(s.stage!=='closed'||!item||item.status!=='Open')throw Error('No pending record');
+    const lead=!!item.signal;
+    if(!(lead?['won','lost']:['resolved']).includes(text))throw Error('Invalid outcome');
+    item.status=text;
+    item.closed=Date.now();
+    item.value=text==='won'?(s.team?12000:2400):0;
+    s.version++;
+    log(item.ref+' · '+item.status+' · ₹'+item.value);
+    return s;
+  }
   if(s.stage==='closed'||(event!=='message'&&!Object.hasOwn(labels,event)))throw Error('Invalid event');
   if(event!=='message')text=labels[event];
   if(!text.trim()||text.length>500)throw Error('Invalid message');
