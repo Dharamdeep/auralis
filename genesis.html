@@ -7,32 +7,59 @@
 header,.dark{background:#181918;color:white}header .wrap,.split{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center}header .wrap{padding:60px 0}h1,h2,h3{line-height:1.04;letter-spacing:-.045em;margin:16px 0}h1{font-size:clamp(clamp(32px,10vw,44px),5vw,72px)}h2{font-size:clamp(34px,4vw,55px)}h3{font-size:27px}em,header small,.dark small{color:var(--gold);font-style:normal}small{font:bold 12px Arial;letter-spacing:2px}header p{color:#ddd;max-width:460px;margin-bottom:28px}button,.cta{background:var(--gold);display:inline-block;border:none;color:black;font:bold 16px Arial;padding:15px 20px;cursor:pointer;margin:4px 6px 4px 0}button+button{background:#eee}button:hover,.cta:hover{background:#ffd46a}
 section{padding:54px 0}.pale{background:#f3f3f0}.flow,#catalog{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin:30px 0}.flow article,#catalog div{padding:18px;background:white;border-top:5px solid var(--gold);position:relative}.flow article:not(:last-child):after{content:'→';position:absolute;right:-25px;top:40%;font-size:24px}.flow b{display:block;font-size:21px;margin-bottom:6px}.split{align-items:start;gap:24px;grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:26px;border:1px solid #ddd}select{width:100%;padding:12px;font:inherit;background:white;color:black}#conversation b{display:block;font-size:13px;text-transform:uppercase}pre{white-space:pre-wrap;font:14px/1.7 monospace;color:#ffce52}#catalog{grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}#catalog div{font-size:15px}svg{width:100%}footer{padding:30px 0}#factory{border-left:5px solid var(--gold);padding-left:18px}
 @media(max-width:800px){header .wrap,.split,.flow{grid-template-columns:1fr;gap:24px}.flow article:not(:last-child):after{content:'↓';top:100%;right:50%;line-height:1}nav{font-size:14px;gap:12px}nav a:first-child{width:100%;border:none}header .wrap,section{padding:32px 0}.panel{padding:16px}select{font-size:15px}}
+
+header .wrap{grid-template-columns:40% 56%;gap:4%;padding:44px 0}
+h1{font-size:clamp(40px,4.75vw,66px)}
+.tracks{background:radial-gradient(#ffffff15 1px,transparent 1px) 0 0/14px 14px}
+.caller{background:var(--gold);color:#111;width:fit-content;margin:auto;padding:12px 22px;font-size:clamp(16px,1.6vw,21px);font-weight:bold}
+.caller:after{content:"";position:absolute;left:50%;top:100%;height:18px;border-left:2px solid var(--gold)}
+.caller,.lanes{position:relative}
+.lanes{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-top:33px}
+.lanes:before{content:"";position:absolute;inset:17px calc(25% - 4px) auto;height:16px;border:2px solid var(--gold);border-bottom:none}
+.lanes>div{display:grid;grid-template-rows:auto auto repeat(4,1fr);gap:6px;text-align:center;background:#222322;padding:14px;border-top:3px solid var(--gold)}
+.lanes h3{font-size:clamp(19px,1.8vw,25px);margin:0}
+.lanes small{text-transform:uppercase;letter-spacing:1px;font-size:11px;margin-bottom:8px}
+.lanes button{background:#303130;text-align:left;color:#ffca44;margin:0;padding:10px 12px;font-size:18px;line-height:1.2;border-left:3px solid transparent}
+.lanes button:hover,.lanes button[aria-pressed=true]{background:#444238;border-color:var(--gold)}
+.lanes span{display:block;font:15px/1.32 Arial;color:white;margin-top:3px}
+#insight{border-left:3px solid var(--gold);padding:10px 16px;background:#262726;font-size:15px;min-height:90px;margin-top:12px}
+@media(max-width:950px){header .wrap{grid-template-columns:1fr;gap:26px}header p{max-width:680px;margin-bottom:16px}}
+@media(max-width:550px){.lanes{gap:6px}.lanes>div{padding:6px;grid-template-rows:44px 36px repeat(4,1fr)}.lanes button{font-size:16px;padding:8px 5px}.lanes span{font-size:14px}.lanes h3{align-self:center}.caller{padding:12px}.lanes small{letter-spacing:0}.lanes:before{left:25%;right:25%}h1{font-size:10vw}}
+.flow.methods article:after{display:none}
 </style>
 <nav><a href="./">Auralis</a><a href="#design">Architecture</a><a href="#demo">Contact center demo</a><a href="./#lab">Support lab</a><a href="architecture.html">Trace viewer</a><a href="tour.html">Call demo</a><a href="tour.html#cost">Business case</a></nav>
 <header><div class="wrap"><div><small>AURALIS &nbsp; / &nbsp; PLATFORM ARCHITECTURE</small>
 <h1>Autonomous contact center<br><em>and lead generation</em></h1>
-<p>The Auralis AI agent uses approved solutions from past cases to resolve customer requests. For a new issue, it guides the customer step by step. A confirmed solution can become an automation for the next caller.</p>
-<p>As the customer speaks, the agent also listens for needs, recommends relevant options and asks permission to connect them with sales.</p>
-<a class="cta" href="#demo">Try the customer journey &nbsp; ↓</a></div>
-<svg viewBox="0 0 520 388" role="img" aria-label="The agent uses past cases and listens for sales needs in parallel. Verified solutions feed the repository after review. Customer consent creates a lead.">
-<defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#444"/></pattern><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path fill="#ffb500" d="M0 0L6 3L0 6Z"/></marker></defs>
-<rect width="520" height="388" fill="url(#grid)"/>
-<g stroke="#ffb500" stroke-width="2" fill="none" marker-end="url(#arrow)">
-<path d="M260 62V81H127V103"/><path d="M260 81H393V103"/>
-<path d="M127 171V207"/><path d="M393 171V207"/>
-<path d="M127 275V311"/><path d="M393 275V311"/>
-<path stroke-dasharray="5 4" d="M21 346H6V134H20"/></g>
-<rect x="92" y="2" width="336" height="60" fill="#ffb500"/>
-<text x="260" y="40" text-anchor="middle" font-weight="bold" font-size="23">Customer ↔ Auralis AI agent</text>
-<rect x="21" y="104" width="212" height="68" fill="#202120" stroke="#999"/><g text-anchor="middle"><text x="127" y="132" fill="#ffb500" font-size="19" font-weight="bold">Find a solution</text><text x="127" y="156" fill="white" font-size="16">Search past cases</text></g><rect x="287" y="104" width="212" height="68" fill="#202120" stroke="#999"/><g text-anchor="middle"><text x="393" y="132" fill="#ffb500" font-size="19" font-weight="bold">Listen for needs</text><text x="393" y="156" fill="white" font-size="16">Detect buying intent</text></g><rect x="21" y="208" width="212" height="68" fill="#202120" stroke="#999"/><g text-anchor="middle"><text x="127" y="236" fill="#ffb500" font-size="19" font-weight="bold">Resolve or guide</text><text x="127" y="260" fill="white" font-size="16">Confirm what worked</text></g><rect x="287" y="208" width="212" height="68" fill="#202120" stroke="#999"/><g text-anchor="middle"><text x="393" y="236" fill="#ffb500" font-size="19" font-weight="bold">Suggest options</text><text x="393" y="260" fill="white" font-size="16">After confirmed success</text></g><rect x="21" y="312" width="212" height="68" fill="#202120" stroke="#999"/><g text-anchor="middle"><text x="127" y="340" fill="#ffb500" font-size="19" font-weight="bold">Review and reuse</text><text x="127" y="364" fill="white" font-size="16">Test before release</text></g><rect x="287" y="312" width="212" height="68" fill="#202120" stroke="#999"/><g text-anchor="middle"><text x="393" y="340" fill="#ffb500" font-size="19" font-weight="bold">Create a lead</text><text x="393" y="364" fill="white" font-size="16">Only with permission</text></g></svg></div></header>
+<p>“I can’t activate my laptop. Three new colleagues need access too.”</p>
+<p>One conversation gives the Auralis AI agent two jobs. It uses Automation Genesis to restore access while listening for signs that the customer’s team is growing.</p>
+<p>Once the customer confirms the fix, the agent can explain team plans and ask if they want a sales callback.</p>
+<a class="cta" href="#demo">Try this conversation &nbsp; ↓</a></div>
+<div class="tracks" aria-label="Two parallel responsibilities of the Auralis agent">
+<div class="caller">Customer &nbsp; ↔ &nbsp; Auralis AI agent</div>
+<div class="lanes">
+<div><h3>Resolve the issue</h3><small>Automation Genesis</small>
+<button data-note="For a familiar activation issue, the agent checks the account, asks permission to release the old device and verifies the result.">Reuse<span>Run an approved fix from the repository.</span></button>
+<button data-note="If a laptop move also requires a cache cleanup, Genesis combines the two permitted operations and verifies both results.">Compose<span>Combine approved steps for a more complex issue.</span></button>
+<button data-note="For a new sync problem, guide the customer first. Capture the confirmed fix, test it and obtain engineering and security approval before adding it to the repository.">Create<span>Test a new fix and publish it after approval.</span></button>
+<button data-note="Review recurring cases across all three paths. A service owner can investigate why retired devices keep occupying seats and change the underlying process.">Prevent<span>Flag recurring causes for the service owner.</span></button>
+</div>
+<div><h3>Listen for needs</h3><small>Lead generation</small>
+<button data-note="The agent hears two distinct needs in the same conversation. The laptop needs fixing and three colleagues need access.">Listen<span>“Three new colleagues need access too.”</span></button>
+<button data-note="More users can signal expansion. Repeated storage limits can signal a need for an upgrade. Neither signal by itself authorizes a sales call.">Detect intent<span>Spot potential expansion or upgrade needs.</span></button>
+<button data-note="Once the issue is resolved, check contact preferences and service holds. Explain when individual access or a team plan makes sense.">Recommend<span>After resolution, explain relevant options.</span></button>
+<button data-note="If the customer asks for a callback, record the need, assign a sales owner and set a 24-hour follow-up deadline. A decline closes the case without a lead.">Route the lead<span>Send the need to sales only with permission.</span></button>
+</div></div>
+<div id="insight" aria-live="polite">Select any step to explore the conversation. Approved new fixes return to the repository for future calls.</div>
+</div></div></header>
 <main>
 <section class="pale" id="design"><div class="wrap">
-<small>01 &nbsp; / &nbsp; AI AGENT &nbsp; / &nbsp; SUPPORT</small><h2>How the agent resolves a request</h2>
-<div class="flow">
-<article><b>Learn from history</b>Past tickets show which steps worked. Approved solutions form the agent’s automation repository.</article>
-<article><b>Find a match</b>The agent verifies identity, checks the account and looks up the issue in the repository.</article>
-<article><b>Resolve or guide</b>For a known issue, the agent asks permission and runs the fix. For a new one, it explains the diagnosis and suggests safe steps where available.</article>
-<article><b>Check the result</b>The agent verifies automated changes and asks what worked. A specialist takes over if the issue persists or safe guidance is unavailable.</article></div>
+<small>01 &nbsp; / &nbsp; AUTOMATION GENESIS</small><h2>Four ways Genesis handles support</h2>
+<p>The agent verifies identity and chooses a repair path. It checks the result with the customer and sends unresolved issues to a specialist. Prevention draws on outcomes from every path.</p>
+<div class="flow methods">
+<article><b>01 · Reuse</b>Find an approved solution from past cases. Ask permission, release the old laptop activation and verify the available seat.</article>
+<article><b>02 · Compose</b>When a device move also requires a cache cleanup, combine those approved actions and check both changes.</article>
+<article><b>03 · Create</b>Guide the customer through an unfamiliar issue. Test the confirmed solution and return it to the repository after independent approval.</article>
+<article><b>04 · Prevent</b>Flag repeated failures for root cause review. For example, investigate why retired laptops keep consuming seats.</article></div>
 <small>02 &nbsp; / &nbsp; LEAD GENERATION</small><h2>How the agent spots a need during the call</h2>
 <div class="flow">
 <article><b>Identify a need</b>While the agent helps with activation, the caller adds, “Three colleagues need access too.” The agent flags a possible need for shared access.</article>
@@ -55,4 +82,14 @@ section{padding:54px 0}.pale{background:#f3f3f0}.flow,#catalog{display:grid;grid
 <section class="pale"><div class="wrap"><small>05 &nbsp; / &nbsp; RELEASED WORKFLOWS</small><h2>Automation repository</h2><p>The demo starts with three approved examples from fictional case history and one combined workflow. Each entry lists its approved operations and the account fields checked after execution. Watch for a new entry after publishing the sync repair.</p><div id="catalog"></div>
 <a href="architecture.html">Inject a failed repair in the trace viewer →</a></div></section></main>
 <footer class="dark"><div class="wrap row"><a href="https://github.com/Dharamdeep/auralis/blob/main/ARCHITECTURE.md">Technical design ↗</a><a href="https://github.com/Dharamdeep/auralis">Source code ↗</a><a href="https://github.com/Dharamdeep/automation-genesis">Standalone Genesis service ↗</a></div></footer>
-<script src="engine.js"></script><script src="genesis.js"></script></html>
+<script src="engine.js"></script><script src="genesis.js"></script><script>
+const steps=document.querySelectorAll('[data-note]');
+steps.forEach(step=>{
+  step.setAttribute('aria-pressed','false');
+  step.setAttribute('aria-controls','insight');
+  step.onclick=()=>{
+    steps.forEach(item=>item.setAttribute('aria-pressed',String(item===step)));
+    document.getElementById('insight').textContent=step.dataset.note;
+  };
+});
+</script></html>
