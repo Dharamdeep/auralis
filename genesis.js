@@ -66,11 +66,12 @@ else {
     $('prevent').textContent=total<2?'Repeat a request to flag a recurring issue.':total+' requests · '+key+'. Service owner review — '+({sync:'inspect index invalidation after workspace changes.',move:'review device migration defaults.',release:'check whether retired devices retain seats.',cleanup:'review cache expiry.',reverse:'check duplicate payment retries.'})[key];
   }
   $('pick').innerHTML=Object.entries(requests).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
+  $('pick').value='release';
   $('pick').onchange=draw;
   document.addEventListener('click',e=>{
     const a=e.target.dataset.event;
     if(!a)return;
-    if(a==='reset'){lab=createLab();$('pick').value='sync'}
+    if(a==='reset'){lab=createLab();$('pick').value='release'}
     else if(a==='open')lab.open($('pick').value);
     else if(['capture','test','engineering','security','publish','rejectDraft'].includes(a))lab.review(a==='rejectDraft'?'reject':a);
     else lab.send(a);
