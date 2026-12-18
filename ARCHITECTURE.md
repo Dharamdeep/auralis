@@ -1,0 +1,66 @@
+# Auralis architecture
+
+[Run the architecture lab](https://dharamdeep.github.io/auralis/architecture.html) or [enter a request](https://dharamdeep.github.io/auralis/#lab). Both use the same transition function. All records are synthetic.
+
+## One workflow owns each request
+
+The orchestrator is the turn function in engine.js. It accepts a snapshot, event, optional text and service adapters. It returns a fresh snapshot. The classifier has no direct access to account changes.
+
+```mermaid
+flowchart TD
+ Input[Text or browser speech] --> Channel[Channel adapter]
+ Channel --> Engine[Workflow state machine]
+ Engine --> Intent[Intent classifier]
+ Intent -->|Unclear| Clarify[Ask once]
+ Clarify -->|Still unclear| Human[Specialist case]
+ Clarify -->|Recognized| Auth
+ Intent -->|Supported| Auth[Demo identity check]
+ Intent -->|Technical fault| Human
+ Auth -->|Failed| Human
+ Auth -->|Verified| Facts[Read account facts]
+ Facts -->|Read only| Check[Customer confirms result]
+ Facts -->|Change| Gate[Policy and approval]
+ Gate -->|Declined| Human
+ Gate -->|Approved| Write[Update synthetic record]
+ Write --> Read[Read back state]
+ Read -->|Mismatch| Human
+ Read -->|Matches| Check
+ Check -->|Unresolved| Human
+ Check -->|Resolved| Policy[Check relevance, service hold and permission]
+ Policy -->|Suppressed| Close[Close]
+ Policy -->|Eligible| Offer[Request callback permission]
+ Offer -->|Declined| Close
+ Offer -->|Accepted and still eligible| Lead[Assign sales owner]
+ Lead --> Outcome[Pending, won or lost]
+ Outcome --> Log[Session events]
+ Human --> Log
+ Close --> Log
+```
+
+A specialist can be requested during any open conversation. A closed support conversation can still accept a single valid outcome for its pending record. The sales deadline is metadata only. No external notifications are sent.
+
+## Execution boundaries
+
+| Mode | Input and execution | Storage |
+|---|---|---|
+| Public support lab | lab.js calls engine.js in the browser | Tab session storage |
+| Architecture lab | replay.js supplies synthetic events and wraps the adapters to capture actual reads, writes and outcomes | In memory with optional JSON export |
+| Local support lab | FastAPI accepts events, loads the server snapshot and invokes Node for each transition | SQLite conditional update by session ID and expected version |
+| Guided call and calculator | tour.html uses prepared narratives and a separate staffing model | Page memory |
+
+The browser demo is untrusted. Account panels expose fixture values for teaching even before sign-in. Run server.py only on localhost. Browser dictation may use an external speech provider. Text-only testing needs no keys or paid services.
+
+## Reproduce a failure
+
+Choose Device activation and Service reports false success. The adapter accepts the request but leaves two occupied slots. The workflow expects one, detects the mismatch and opens a specialist case. Compare the exported trace with Standard workflow. The successful path requires customer confirmation before evaluating a team offer. Only an explicit callback request creates a lead. Won and lost are synthetic sales events. Sample revenue is not an estimate of incremental sales.
+
+## Proposed deployment
+
+1. Convert authenticated channel events into a session ID, unique event ID, expected version and typed input. Authenticate operators separately. Bind requests to tenant, customer and device. Enforce access before exposing account facts.
+2. Run stateless API workers with durable workflows and a transactional database. Replace process-per-turn Node execution with a long-running worker. Keep media handling outside the workflow. Optional local speech and language models must pass held-out accuracy and latency tests.
+3. Add retrieval over approved, versioned knowledge with citations and tenant filters. Combine guidance with authoritative live telemetry. Escalate conflicting evidence. Current diagnostics are rules only.
+4. Put mutations behind an independent policy service and least-privilege adapters. Record approval against exact parameters. Persist an operation key before calling external systems. Reconcile unknown outcomes before retries. A local version check alone cannot prevent duplicate external writes.
+5. Use an outbox to publish redacted outcome events. Deduplicate leads, recheck channel permission and apply contact frequency limits. Route exceptions with context, track follow-up deadlines and link closed deals to original contact IDs.
+6. Monitor queue delay, transaction failures, repeat contacts, specialist minutes, satisfaction and incremental gross profit against a control group. Sample escalations for review, test candidate workflows and require approval before rollout. No autonomous learning or production scaling has been demonstrated.
+
+Start with read-only inquiries in shadow mode. Pilot reversible changes with a small cohort, a rollback switch and immediate specialist transfer. Model staffing from measured durable resolution and peak shift requirements. The calculator and six fixtures cannot validate staffing reductions.

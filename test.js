@@ -24,3 +24,18 @@ const sale=turn(lead,'outcome','won');
 assert.equal(sale.records[0].value,12000);
 assert.throws(()=>turn(sale,'outcome','won'));
 assert.throws(()=>turn(run('sam','invoice','verify'),'outcome','won'));
+const {replay}=require('./replay.js');
+assert.equal(replay(0).state.records[0].value,12000);
+assert.equal(replay(1).state.records.length,0);
+assert.equal(replay(2,'normal','lost').state.records[0].value,0);
+assert.equal(replay(2,'normal','decline').state.records.length,0);
+assert.equal(replay(3).trace.some(e=>e.layer===3),false);
+for(const i of [0,1,2]){
+ const bad=replay(i,'stale').state;
+ assert.equal(bad.records[0].reason,'Read-back failed');
+ assert.equal(replay(i,'decline').state.executed,undefined);
+ assert.equal(replay(i,'dispute').state.resolved,undefined);
+ assert.equal(replay(i,'withdraw').state.records.length,0);
+}
+for(const i of [3,4,5])assert.equal(replay(i).state.records[0].status,'Open');
+console.log('Replay checks passed');

@@ -1,5 +1,6 @@
 # Auralis
- 
+
+[Architecture lab](https://dharamdeep.github.io/auralis/architecture.html) · [System design](ARCHITECTURE.md)
 *Resolve autonomously. Grow intelligently.*
 
 [Open the interactive lab](https://dharamdeep.github.io/auralis/) · [Guided presentation](https://dharamdeep.github.io/auralis/tour.html)
