@@ -2,6 +2,29 @@
 
 [Combined architecture and Genesis lab](https://dharamdeep.github.io/auralis/genesis.html) · [Two-case walkthrough](ARCHITECTURE.md#auralis-and-automation-genesis)
 
+## Voice and channel demo
+
+[Open the desk](https://dharamdeep.github.io/auralis/genesis.html#demo). Play the sample call, check the transcript and send it. Verify the demo identity, approve the device change, confirm success and request a callback. Review the decision trace, download case evidence and check the lead register. Try declining the offer or asking for a specialist. The sample audio was synthesized with Flite.
+
+- GitHub Pages plays a prepared transcript for the recorded sample. Use microphone for actual dictation in a compatible browser. Browser speech recognition may use an external service. Use fictional data only. Agent speech is optional.
+- Chat, web forms and email subject/body all use the same workflow. These simulate channel intake. No telephony, live mailbox or external CRM is connected.
+- The page saves normalized demo leads in localStorage for this browser and origin. Mark leads won or lost, export JSON or clear the register. Reloading clears current cases and approvals. Case evidence includes decisions and normalized records. Audio and raw transcripts are excluded from the register and downloads.
+- Select the workspace sync example to test the guided repair, replay, rejection, two simulated approvals and release. Repeat it in the same tab. Two confirmed cases of one type in the latest five flag a prevention review.
+
+### Run speech recognition locally
+
+On macOS or Linux with Python 3.12, Git and Node.js installed, run the following inside the repository.
+
+```sh
+bash Start-Auralis.command
+```
+
+Open [Auralis](http://127.0.0.1:8061/genesis.html#demo) and check for the Local Vosk indicator before using the mic. The launcher installs dependencies and downloads a checksum-verified English model of about 40 MB. Auralis sends up to 14 seconds of microphone audio to the loopback server for transcription. Review the transcript before submission. The local sample also runs through the recognizer.
+
+The launcher starts the [original Genesis desk](http://127.0.0.1:8090/#contact) alongside Auralis using a pinned checkout in .genesis. Use it for the original application scenarios, signed sandbox releases, SQLite audit chain and historical comparison. The desks share a speech model and maintain separate cases. The Auralis lead register covers Auralis interactions only. Stop both with Ctrl+C. Keep the servers on loopback.
+
+Speech setup and endpoint adapted from [Automation Genesis](https://github.com/Dharamdeep/automation-genesis/tree/db0d29a331aa92c65786c76bc7493c60410725d7) under [MIT](GENESIS-LICENSE).
+
 
 [Architecture lab](https://dharamdeep.github.io/auralis/architecture.html) · [System design](ARCHITECTURE.md)
 *Resolve autonomously. Grow intelligently.*

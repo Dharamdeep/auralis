@@ -26,24 +26,33 @@ h1{font-size:clamp(40px,4.75vw,66px)}
 @media(max-width:950px){header .wrap{grid-template-columns:1fr;gap:26px}header p{max-width:680px;margin-bottom:16px}}
 @media(max-width:550px){.lanes{gap:6px}.lanes>div{padding:6px;grid-template-rows:44px 36px repeat(4,1fr)}.lanes button{font-size:16px;padding:8px 5px}.lanes span{font-size:14px}.lanes h3{align-self:center}.caller{padding:12px}.lanes small{letter-spacing:0}.lanes:before{left:25%;right:25%}h1{font-size:10vw}}
 .flow.methods article:after{display:none}
+fieldset{padding:0;border:0;min-width:0;margin:14px 0}legend{font-weight:bold}
+#tabs{display:flex;margin:10px 0}#tabs button{flex:1;padding:12px 2px;background:#eee;margin:0;border-bottom:4px solid transparent}
+#tabs [aria-pressed=true]{background:#191919;color:white;border-color:var(--gold)}
+textarea,#subject{display:block;width:100%;font:inherit;padding:10px;border:1px solid #999;margin:6px 0;resize:vertical}
+#demo label{display:block;margin:12px 0}#privacy,#notice{font-size:14px}#notice{font-weight:bold}
+#conversation,#leads,#trace{overflow-wrap:anywhere}#conversation{max-height:300px;overflow:auto}
+#leads article{border-left:4px solid var(--gold);background:#f5f5f3;padding:16px;margin:12px 0;white-space:pre-line}#leads button{display:block;margin-top:8px}#leads button+button{background:#ddd}
+button:disabled{opacity:.55;cursor:default}.lanes h3{font-size:clamp(17px,1.55vw,23px)}
+@media(max-width:550px){.lanes>div{grid-template-rows:60px 36px repeat(4,1fr)}.lanes small{font-size:10px}#tabs button{font-size:14px}}
 </style>
 <nav><a href="./">Auralis</a><a href="#design">Architecture</a><a href="#demo">Contact center demo</a><a href="./#lab">Support lab</a><a href="architecture.html">Trace viewer</a><a href="tour.html">Call demo</a><a href="tour.html#cost">Business case</a></nav>
 <header><div class="wrap"><div><small>AURALIS &nbsp; / &nbsp; PLATFORM ARCHITECTURE</small>
 <h1>Autonomous contact center<br><em>and lead generation</em></h1>
 <p>“I can’t activate my laptop. Three new colleagues need access too.”</p>
-<p>One conversation gives the Auralis AI agent two jobs. It uses Automation Genesis to restore access while listening for signs that the customer’s team is growing.</p>
-<p>Once the customer confirms the fix, the agent can explain team plans and ask if they want a sales callback.</p>
+<p>The Auralis AI agent automatically diagnoses the problem, runs approved repairs and listens for buying signals throughout the conversation.</p>
+<p>After the customer confirms the fix, the agent recommends a relevant plan. With permission, it automatically logs the lead and assigns it to sales.</p>
 <a class="cta" href="#demo">Try this conversation &nbsp; ↓</a></div>
 <div class="tracks" aria-label="Two parallel responsibilities of the Auralis agent">
 <div class="caller">Customer &nbsp; ↔ &nbsp; Auralis AI agent</div>
 <div class="lanes">
-<div><h3>Resolve the issue</h3><small>Automation Genesis</small>
+<div><h3>Autonomous resolution</h3><small>Automation Genesis</small>
 <button data-note="For a familiar activation issue, the agent checks the account, asks permission to release the old device and verifies the result.">Reuse<span>Run an approved fix from the repository.</span></button>
 <button data-note="If a laptop move also requires a cache cleanup, Genesis combines the two permitted operations and verifies both results.">Compose<span>Combine approved steps for a more complex issue.</span></button>
 <button data-note="For a new sync problem, guide the customer first. Capture the confirmed fix, test it and obtain engineering and security approval before adding it to the repository.">Create<span>Test a new fix and publish it after approval.</span></button>
 <button data-note="Review recurring cases across all three paths. A service owner can investigate why retired devices keep occupying seats and change the underlying process.">Prevent<span>Flag recurring causes for the service owner.</span></button>
 </div>
-<div><h3>Listen for needs</h3><small>Lead generation</small>
+<div><h3>Automatic lead generation</h3><small>Sales intelligence</small>
 <button data-note="The agent hears two distinct needs in the same conversation. The laptop needs fixing and three colleagues need access.">Listen<span>“Three new colleagues need access too.”</span></button>
 <button data-note="More users can signal expansion. Repeated storage limits can signal a need for an upgrade. Neither signal by itself authorizes a sales call.">Detect intent<span>Spot potential expansion or upgrade needs.</span></button>
 <button data-note="Once the issue is resolved, check contact preferences and service holds. Explain when individual access or a team plan makes sense.">Recommend<span>After resolution, explain relevant options.</span></button>
@@ -75,14 +84,29 @@ h1{font-size:clamp(40px,4.75vw,66px)}
 <b>Prevention</b> · Review repeated issues across both paths and assign the underlying defect to a service owner.
 </div></section>
 <section id="demo"><div class="wrap"><div class="row"><small>04 &nbsp; / &nbsp; INTERACTIVE PROOF OF CONCEPT</small><button data-event="reset">Reset lab ↺</button></div>
-<h2>Run a customer conversation</h2><p>Start laptop activation and select <b>Add context</b> to mention three colleagues. Watch the sales signal appear while the issue is open. Confirm the fix, compare options and request a callback to see the lead. For a new issue, choose workspace sync, follow the guidance and confirm success. Release the reviewed fix and repeat the request. All data, approvals and actions are simulated. Reloading clears this lab.</p>
-<div class="split" aria-live="polite"><div class="panel"><small>01 / CUSTOMER DESK</small><h3>Incoming request</h3><select id="pick" aria-label="Sample request"></select><div id="conversation"></div><div id="actions"></div>
-<h3>Repair workshop</h3><div id="factory"></div></div>
-<div class="panel dark"><small>02 / ENGINEERING</small><h3>Live sales signal</h3><p id="signal"></p><h3>Sales leads</h3><div id="leads"></div><h3>Decision trace</h3><pre id="trace"></pre><h3>Case history</h3><div id="history"></div><small>PREVENTION REVIEW</small><p id="prevent"></p></div></div></div></section>
+<h2>One agent across four channels</h2>
+<p>Play the sample call or send a fictional request. The agent handles intent detection, repair selection and sales routing. You play the customer and control permissions. All accounts and actions are simulated. <a href="https://github.com/Dharamdeep/auralis#voice-and-channel-demo">Local voice setup ↗</a></p>
+<div class="split"><div class="panel"><small>01 / CUSTOMER DESK</small>
+<fieldset id="intake"><legend>Choose a channel</legend>
+<div id="tabs"><button>Voice</button><button>Chat</button><button>Web</button><button>Email</button></div>
+<label>Example request<select id="pick"></select></label>
+<div id="voice"><button id="sample">▶ Play sample call</button><button id="mic">Use microphone</button><button id="stop" disabled>Stop &amp; transcribe</button>
+<p id="privacy">Browser recognition may send audio to your browser provider. Use fictional details only.</p>
+<label><input type="checkbox" id="speak"> Speak agent replies</label></div>
+<label id="subjectBox" hidden>Subject<input id="subject" maxlength="80"></label>
+<label><span id="entryLabel">Transcript</span><textarea id="entry" maxlength="400" rows="3"></textarea></label>
+<div id="notice" role="status"></div></fieldset>
+<div id="follow" hidden><label>Customer reply<textarea id="reply" rows="2" maxlength="400"></textarea></label><button id="sendReply">Send reply</button></div>
+<div id="conversation"></div><div id="actions"></div>
+<h3>Repair workshop</h3><div id="factory"></div><pre id="reviewLog" style="color:#333"></pre><a id="fullDesk" hidden href="http://127.0.0.1:8090/#contact">Open the full local Genesis desk ↗</a></div>
+<div class="panel dark"><small>02 / AUTONOMOUS AGENT</small><h3 id="caseTitle">Ready for a request</h3><p id="intent"></p><h3>Live sales signal</h3><p id="signal"></p><h3>Decision trace</h3><pre id="trace"></pre><button id="exportCase">Download case evidence</button><h3>Case history</h3><div id="history"></div><small>PREVENTION REVIEW</small><p id="prevent"></p></div></div>
+<div class="panel"><small>03 / LOCAL SALES REGISTER</small><h3>Sales leads</h3>
+<p>Opted-in leads stay in this browser across reloads and lab resets. Case history and workshop releases last until reload or reset. No real messages or calls are sent.</p>
+<div id="leads"></div><button id="exportLeads">Download leads</button><button id="clearLeads">Clear saved leads</button></div></div></section>
 <section class="pale"><div class="wrap"><small>05 &nbsp; / &nbsp; RELEASED WORKFLOWS</small><h2>Automation repository</h2><p>The demo starts with three approved examples from fictional case history and one combined workflow. Each entry lists its approved operations and the account fields checked after execution. Watch for a new entry after publishing the sync repair.</p><div id="catalog"></div>
 <a href="architecture.html">Inject a failed repair in the trace viewer →</a></div></section></main>
 <footer class="dark"><div class="wrap row"><a href="https://github.com/Dharamdeep/auralis/blob/main/ARCHITECTURE.md">Technical design ↗</a><a href="https://github.com/Dharamdeep/auralis">Source code ↗</a><a href="https://github.com/Dharamdeep/automation-genesis">Standalone Genesis service ↗</a></div></footer>
-<script src="engine.js"></script><script src="genesis.js"></script><script>
+<script src="engine.js"></script><script src="genesis.js"></script><script src="desk.js"></script><script>
 const steps=document.querySelectorAll('[data-note]');
 steps.forEach(step=>{
   step.setAttribute('aria-pressed','false');

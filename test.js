@@ -90,3 +90,24 @@ console.log('Replay checks passed');
  assert.equal(l.view.phase,0);
  assert.equal(l.view.history[1].result,'Specialist');
 }
+
+{
+ const {createLab}=require('./genesis');
+ for(const channel of ['Voice','Chat','Web','Email']){
+   const desk=createLab();
+   desk.open('cleanup','I cannot activate my laptop. Three employees need access.',channel);
+   assert.equal(desk.view.ticket.intent,'activation');
+   assert.equal(desk.view.history[0].channel,channel);
+   assert(desk.view.ticket.team);
+   for(const action of ['verify','approve','fixed','reject'])desk.send(action);
+   assert(!desk.view.history[0].lead);
+   desk.open('block');
+   assert.equal(desk.view.ticket.stage,'closed');
+   assert(!desk.view.ticket.verified);
+   desk.open('move');
+   desk.send('verify');
+   desk.send('reject');
+   assert.equal(desk.view.ticket.profile.slots,2);
+ }
+ console.log('Channel and permission checks passed');
+}

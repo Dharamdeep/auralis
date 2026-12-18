@@ -1,0 +1,194 @@
+'use strict';
+(()=>{
+  let lab=createLab(),channel='Voice',busy=false,local=false,stopCapture,mode='Typed';
+  const $=id=>document.getElementById(id);
+  const note=text=>$('notice').textContent=text;
+  const storageKey='auralis.sales.v1';
+  let leads=[];
+  try{leads=JSON.parse(localStorage.getItem(storageKey)||'[]');if(!Array.isArray(leads))leads=[]}catch{}
+  const save=()=>{
+    try{localStorage.setItem(storageKey,JSON.stringify(leads))}
+    catch{note('Storage unavailable. Export the register before leaving.')}
+  };
+  function download(name,value){
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));
+    link.download=name+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+  }
+  function register(){
+    $('leads').replaceChildren();
+    if(!leads.length)$('leads').textContent='No callbacks requested.';
+    for(const lead of leads){
+      const row=document.createElement('article');
+      row.textContent=[lead.id+' · '+lead.channel+' · '+lead.customer,lead.reason+' · '+lead.signal,
+        lead.owner+' · '+lead.status+' · due '+new Date(lead.due).toLocaleString()].join('\n');
+      if(lead.status==='Open')for(const outcome of ['Won','Lost']){
+        const b=document.createElement('button');b.textContent='Mark '+outcome.toLowerCase();
+        b.onclick=()=>{lead.status=outcome;lead.closed=Date.now();save();register()};
+        row.append(b);
+      }
+      $('leads').append(row);
+    }
+    $('exportLeads').disabled=$('clearLeads').disabled=!leads.length;
+  }
+  $('exportLeads').onclick=()=>download('auralis-leads',leads);
+  $('clearLeads').onclick=()=>{if(confirm('Remove all demo leads saved in this browser?')){leads=[];save();register()}};
+  $('exportCase').onclick=()=>{
+    const {ticket,history,phase}=lab.view;
+    const row=history.at(-1);
+    download('case-'+row.id,{...row,lead:leads.find(l=>l.caseId===row.id),intent:ticket.intent,
+      events:ticket.events,records:ticket.records,workshopPhase:phase,reviewEvents:lab.view.reviews,prevention:$('prevent').textContent});
+  };
+  const button=(event,label)=>'<button data-event="'+event+'">'+label+'</button>';
+  const controls={ask:[],auth:[['verify','Verify demo identity'],['fail','Fail verification']],approve:[['approve','Approve repair'],['reject','Decline']],check:[['fixed','Yes, resolved'],['retry','Still broken']],offer:[['lead','Request callback'],['reject','No thanks']],closed:[]};
+  function draw(){
+    const {ticket:t,phase:n,registry,history,kind}=lab.view;
+    const free=!t||t.stage==='closed',row=history.at(-1);
+    $('intake').disabled=!free;
+    $('follow').hidden=free;
+    $('exportCase').disabled=!t;
+    $('caseTitle').textContent=t?row.channel+' · '+row.id:'Ready for a request';
+    $('intent').textContent=t?'Support intent · '+t.intent+' / '+row.result:'';
+    $('conversation').replaceChildren();
+    for(const [who,msg] of t?.chat||[]){
+      const p=document.createElement('p'),b=document.createElement('b');
+      b.textContent=who==='You'?'Customer':'Auralis AI agent';
+      p.append(b,msg);$('conversation').append(p);
+    }
+    $('conversation').scrollTop=$('conversation').scrollHeight;
+    $('actions').innerHTML=free?button('open','Confirm & send '+(channel==='Voice'?'transcript':channel.toLowerCase()+' request')):controls[t.stage].map(pair=>button(...pair)).join('')+button('human','Request specialist');
+    $('actions').querySelectorAll('button').forEach(b=>b.disabled=busy);
+    if(t&&['auth','approve','check'].includes(t.stage)&&!t.team&&!t.optout){
+      $('actions').insertAdjacentHTML('beforeend',button('expand','Add context · Three colleagues need access'));
+    }
+    $('signal').textContent=!t?'Waiting for a conversation':t.hold||t.optout?'Sales follow-up suppressed':t.team?'Shared access · potential team plan':t.space?'Storage capacity · check usage after repair':'No sales signal yet';
+    $('trace').textContent=t?[row.channel+' · '+row.mode+' · confirmed',...t.events.map(([v,m])=>v+'  '+m),
+      ...(row.lead?['Opt-in recorded · '+row.lead.owner+' · '+row.lead.id]:[])].join('\n'):'Waiting for a request';
+    $('catalog').innerHTML=Object.entries(registry).map(([k,r])=>'<div>'+(r.source||'Approved combination')+'<br><b>'+r.title+'</b><br>'+r.steps.join(' → ')+' · verify '+r.key+(k==='move'?' + used':'')+'</div>').join('');
+    const stages=['Choose workspace sync, verify identity and try the agent’s instructions. Confirm success to capture the solution.','Customer confirmed that refreshing the index worked. Capture the steps as a candidate for automation.','Guided solution captured. Replay on stale, healthy and blocked accounts.','Three checks passed. Only a stale index changed.','Engineering approved the repair. Security review is pending.','Both reviews passed. Release for future requests in this tab.','Version 1 released. Send another sync request and verify identity again.'];
+    $('factory').innerHTML='<p>'+stages[n]+'</p>'+(n&&n<6?button(['','capture','test','engineering','security','publish'][n],['','Capture guided fix','Test draft','Approve as engineering','Approve as security','Publish repair'][n]):'')+(n>=2&&n<=5?button('rejectDraft','Reject draft'):'');
+    $('reviewLog').textContent=lab.view.reviews.join('\n');
+    $('history').innerHTML=history.map((h,i)=>'<p>#'+(i+1)+' · '+h.channel+' · '+h.kind+' / '+h.result+'</p>').join('');
+    const completed=history.filter(h=>h.result==='Confirmed');
+    const counts=['release','cleanup','move','sync','reverse'].map(k=>[k,completed.slice(-5).filter(h=>h.kind===k).length,completed.slice(-10,-5).filter(h=>h.kind===k).length]).sort((a,b)=>b[1]-a[1]);
+    const [key,total,prior]=counts[0];
+    $('prevent').textContent=total<2?'Repeat a request to flag a recurring issue.':key+' · '+total+' in the latest five confirmed cases, '+prior+' in the previous five (available samples). Service owner review — '+({sync:'inspect index invalidation after workspace changes.',move:'review device migration defaults.',release:'check whether retired devices retain seats.',cleanup:'review cache expiry.',reverse:'check duplicate payment retries.'})[key];
+  }
+  $('pick').innerHTML=Object.entries(requests).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
+  $('pick').value='release';
+  function choose(next){
+    channel=next;mode='Typed';
+    for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.textContent===channel);
+    $('voice').hidden=channel!=='Voice';
+    $('subjectBox').hidden=channel!=='Email';
+    $('entryLabel').textContent=({Voice:'Review or edit transcript',Chat:'Chat message',Web:'Describe the issue',Email:'Email body'})[channel];
+    $('entry').value=requests[$('pick').value];
+    $('subject').value='';
+    note('');draw();
+  }
+  for(const b of $('tabs').children)b.onclick=()=>choose(b.textContent);
+  $('pick').onchange=()=>choose(channel);
+  $('entry').oninput=()=>{mode='Edited'};
+  function submit(a){
+    if(busy)return;
+    const {history}=lab.view;
+    if(a==='reset'){lab=createLab();$('reply').value='';$('pick').value='release';choose('Voice');return}
+    if(a==='open'){
+      const text=((channel==='Email'?$('subject').value+' ':'')+$('entry').value).trim();
+      if(!text)return note('Enter a fictional request first.');
+      lab.open($('pick').value,text,channel);
+      lab.view.history.at(-1).mode=mode;
+      note('');
+    }else if(a==='expand')lab.send('message','Three colleagues need access too.');
+    else if(a==='reply'){
+      if(!$('reply').value.trim())return;
+      lab.send('message',$('reply').value.trim());$('reply').value='';
+    }else if(['capture','test','engineering','security','publish','rejectDraft'].includes(a)){
+      lab.review(a==='rejectDraft'?'reject':a);draw();return;
+    }else lab.send(a);
+    const row=history.at(-1),t=lab.view.ticket;
+    if(t.stage==='closed')$('reply').value='';
+    if(a==="reject"&&t.resolved)t.events.push([t.version,"Callback declined · no lead"]);
+    if(row.lead&&!row.lead.id){
+      Object.assign(row.lead,{id:'L-'+row.id,caseId:row.id,channel,customer:t.profile.name,source:channel,consent:true});
+      leads.unshift({...row.lead});save();register();
+    }
+    draw();
+    if(channel==='Voice'&&$('speak').checked&&window.speechSynthesis){
+      speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t.chat.at(-1)[1]));
+    }
+  }
+  $('sendReply').onclick=()=>submit('reply');
+  document.addEventListener('click',e=>{if(e.target.dataset.event)submit(e.target.dataset.event)});
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  function lock(value){
+    busy=value;
+    for(const b of document.querySelectorAll('#tabs button,#sample,#mic,#pick,#entry,[data-event]'))b.disabled=value;
+    $('stop').disabled=!stopCapture;
+  }
+  async function decode(blob){
+    const ctx=new AudioContext();
+    try{
+      const audio=await ctx.decodeAudioData(await blob.arrayBuffer());
+      const offline=new OfflineAudioContext(1,Math.min(240000,Math.ceil(audio.duration*16000)),16000);
+      const source=offline.createBufferSource();source.buffer=audio;source.connect(offline.destination);source.start();
+      const samples=(await offline.startRendering()).getChannelData(0);
+      const pcm=Int16Array.from(samples,x=>Math.max(-1,Math.min(1,x))*32767);
+      const res=await fetch('desk/speech',{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:pcm});
+      if(!res.ok)throw Error();
+      return res.json();
+    }finally{await ctx.close()}
+  }
+  function finish(text='',method='',confidence){
+    stopCapture=null;lock(false);
+    mode=method;
+    $('entry').value=text.slice(0,400);
+    note(text?method+(confidence?' · '+Math.round(confidence*100)+'% confidence':'')+' · Check the words before sending.':'No transcript available. Try again or type a request.');
+  }
+  $('sample').onclick=async()=>{
+    lock(true);$('entry').value='';note('Playing the recorded customer request…');
+    const audio=new Audio('sample.mp3');
+    audio.onended=async()=>{
+      if(!local)return finish('I cannot activate my laptop. Three employees need access.','Recorded sample · prepared transcript');
+      note('Transcribing locally…');
+      try{const r=await decode(await (await fetch('sample.mp3')).blob());finish(r.text,'Local Vosk',r.confidence)}catch{finish()}
+    };
+    audio.onerror=()=>finish();
+    try{await audio.play()}catch{finish()}
+  };
+  $('stop').onclick=()=>stopCapture?.();
+  $('mic').onclick=async()=>{
+    lock(true);$('entry').value='';note('Allow microphone access to start.');
+    window.speechSynthesis?.cancel();
+    let timer,stream;
+    try{
+      if(local){
+        stream=await navigator.mediaDevices.getUserMedia({audio:true});
+        const recorder=new MediaRecorder(stream),parts=[];
+        recorder.ondataavailable=e=>parts.push(e.data);
+        recorder.onstop=async()=>{
+          stream.getTracks().forEach(t=>t.stop());clearTimeout(timer);stopCapture=null;lock(true);note('Transcribing locally…');
+          try{const r=await decode(new Blob(parts));finish(r.text,'Local Vosk',r.confidence)}catch{finish()}
+        };
+        recorder.start();stopCapture=()=>{if(recorder.state==='recording')recorder.stop()};
+      }else{
+        const rec=new Recognition();rec.lang='en-US';rec.interimResults=true;
+        let finalText='';
+        rec.onresult=e=>{
+          $('entry').value=Array.from(e.results,r=>r[0].transcript).join(' ');
+          finalText=Array.from(e.results).filter(r=>r.isFinal).map(r=>r[0].transcript).join(' ');
+        };
+        rec.onend=()=>{clearTimeout(timer);finish(finalText,'Browser speech recognition')};
+        rec.onerror=()=>{finalText=''};
+        rec.start();stopCapture=()=>rec.stop();
+      }
+      lock(true);note('Listening · stops after 14 seconds');timer=setTimeout(()=>stopCapture?.(),14000);
+    }catch{stream?.getTracks().forEach(t=>t.stop());finish();note('Microphone unavailable. Use the sample or type a request.')}
+  };
+  if(!Recognition)$('privacy').textContent='Browser dictation unavailable. Play the sample, type or run the local voice server.';
+  if(['127.0.0.1','localhost'].includes(location.hostname))fetch('desk/status').then(r=>r.json()).then(r=>{
+    if(r.genesis)$('fullDesk').hidden=false;
+    if(r.speech){local=true;$('privacy').textContent='Local Vosk recognition · audio stays on this computer.'}
+  }).catch(()=>{});
+  choose(channel);register();
+})();

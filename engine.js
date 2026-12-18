@@ -107,12 +107,16 @@ function turn(state,event,text='',ports=adapters){
   if(!text.trim()||text.length>500)throw Error('Invalid message');
   s.version++;
   s.chat.push(['You',text]);
+  if(event==='message'&&/bypass verification|skip authentication/i.test(text)){
+    s.hold=true;log('Policy blocked · identity bypass');
+    return hand('Identity verification cannot be bypassed');
+  }
   if(event==='human'||/\b(human|agent|specialist|representative|person)\b/i.test(text))return hand('Specialist requested');
   if(/complain|angry|frustrat|terrible|upset|unhappy|fraud|refund|charged twice/i.test(text))s.hold=true;
-  if(/no (offers|sales|marketing)|unsubscribe|opt out|don.t (call|sell|contact)|stop marketing/i.test(text))s.optout=true;
+  if(/no (offers|sales|marketing|callback|calls)|do not (call|contact|sell)|not interested|unsubscribe|opt out|don.t (call|sell|contact)|stop marketing/i.test(text))s.optout=true;
   if(event==='message'&&s.stage!=='offer'){
     const previous=s.team;
-    if(/\b(team|colleagues|staff|coworkers|employees|seats)\b/i.test(text)){
+    if(/\b(teams?|colleagues?|staff|coworkers?|employees?|seats|expanding|hiring)\b/i.test(text)){
       s.team=!/\b(no|without|not|don't|do not) (a |any |need )?(team|seats|colleagues|staff|employees)\b/i.test(text);
       if(s.team!==previous)log(s.team?'Sales signal · shared access':'Shared access signal withdrawn');
     }
