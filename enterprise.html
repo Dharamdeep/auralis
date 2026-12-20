@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enterprise architecture | Auralis</title>
+<link rel="stylesheet" href="site.css">
+<style>
+*{box-sizing:border-box}body{margin:0;font:17px/1.48 Arial,sans-serif;color:#191919}header,footer{background:#151515;color:white}
+.wrap,main{width:min(1150px,90%);margin:auto}header .wrap{display:grid;grid-template-columns:1.65fr 1fr;gap:6%;align-items:center;padding:54px 0}
+h1,h2,h3{line-height:1.04;letter-spacing:-.04em;margin:12px 0}h1{font-size:clamp(38px,5vw,70px)}h2{font-size:clamp(31px,4vw,46px)}h3{font-size:23px}
+em,small{color:#ffb500;font-style:normal}small,label{font-size:13px;letter-spacing:1px;font-weight:bold}aside{border-left:5px solid #ffb500;padding-left:26px}aside b{display:block;font-size:36px;letter-spacing:-1px}aside p{color:#ddd}
+a{color:inherit;font-weight:bold;text-underline-offset:5px}header a{display:inline-block;background:#ffb500;color:#111;text-decoration:none;padding:13px 18px;margin-top:6px}
+section{padding:38px 0;border-bottom:1px solid #ccc}p{max-width:790px}
+.pair,.flow,.steps{display:grid;gap:20px;grid-template-columns:1fr 1fr}
+select{display:block;font:bold 17px Arial;padding:14px;width:100%;margin-top:6px;border:1px solid #aaa;background:white;color:#111}
+.flow{grid-template-columns:repeat(4,1fr);margin:24px 0;gap:28px}
+article{position:relative;background:#f4f4f2;padding:19px;border-top:4px solid #ffb500;font-size:16px}
+.flow article+article:before{content:'→';position:absolute;left:-28px;width:28px;text-align:center;font-size:24px;top:40%;color:#191919}
+.flow article:nth-child(3){background:#191919;color:white}article p{margin-bottom:0}
+.note{font-size:15px;color:#505050}table{border-collapse:collapse;width:100%;text-align:left;margin-top:24px;font-size:16px}td,th{vertical-align:top;padding:15px;border-bottom:1px solid #ddd}thead{background:#191919;color:white}thead th:last-child{background:#ffb500;color:#111}td{width:41%}tbody tr:nth-child(even){background:#f6f6f4}.steps{grid-template-columns:repeat(3,1fr);margin:24px 0}footer{padding:26px 0}
+@media(max-width:900px){header .wrap,.flow,.steps,.pair{grid-template-columns:1fr;gap:26px}header .wrap{padding:32px 0}.flow article+article:before{content:'↓';left:45%;top:-34px}table,tbody,tr,td,th{display:block;width:100%}thead{display:none}tbody th{background:#222;color:white}td:before{display:block;font-size:13px;font-weight:bold;content:'CURRENT POC'}td+td:before{content:'PROPOSED ENTERPRISE'}label{min-width:0}}
+</style></head><body>
+<nav class="sitebar" aria-label="Main"><a href="./">Auralis</a><a href="genesis.html#demo">Try the demo</a><a href="genesis.html">How it works</a><a href="scale.html">Scaling</a><a href="enterprise.html" aria-current="page" style="border-bottom:4px solid #ffb500">Enterprise</a></nav>
+<header><div class="wrap"><div><small>ENTERPRISE ARCHITECTURE</small>
+<h1>Keep your platforms.<br><em>Connect Auralis.</em></h1>
+<p>The proposed design lets your contact center handle the conversation while Auralis coordinates customer data, approved repairs and sales follow-up.</p>
+<a href="#technology">Compare technologies ↓</a></div>
+<aside><b>$0 browser demo</b><p>Try the simulation with fictional data. No paid services, accounts or enterprise credentials required.</p>
+<strong>Production requires integration</strong><p>Connectors, infrastructure, security reviews and usage costs depend on your environment.</p></aside></div></header>
+<main><section id="flow"><h2>From customer call to resolution</h2>
+<p>Choose two platforms to illustrate the proposed data flow. These selections change the diagram only. No data leaves the page through these controls.</p>
+<div class="pair"><label>CONTACT CENTER<select id="channel"><option>Amazon Connect</option><option>Genesys Cloud</option><option>Existing contact center</option></select></label>
+<label>CUSTOMER DATA<select id="profile"><option>Adobe Experience Platform (AEP)</option><option>Customer data platform</option><option>Internal profile service</option></select></label></div>
+<div class="flow" aria-live="polite">
+<article><h3 id="contact">Amazon Connect</h3>Route the call or chat. Send a contact ID, channel and permitted transcript events to a secure service. Keep the channel open for replies or transfer.</article>
+<article><h3 id="data">Adobe Experience Platform (AEP)</h3>After identity verification, map the verified ID to a customer profile. Request only permitted fields such as plan and contact preferences.</article>
+<article><h3>Auralis workers</h3>Read current account status from the service that owns it. Select an approved fix, check permissions, execute it through an API and verify the result.</article>
+<article><h3>Service desk &amp; CRM</h3>Return the outcome to the customer. Transfer unresolved cases with context. After resolution, log a relevant callback only if the customer opts in.</article>
+</div>
+<p id="example"></p>
+<details><summary><b>How replaceable adapters work</b></summary>
+<p>An adapter translates a platform’s data into the format Auralis expects. The JavaScript engine already accepts replaceable functions for identity, profile, intent, diagnosis, action and recording. The demo supplies simulated answers.</p>
+<p>For production, build authenticated server-side connectors for each system, including the contact channel. Map identifiers and event formats, check permission scopes and test timeouts and failures. Keep credentials off the browser. If identity is uncertain, stop account changes. If contact preferences are missing or stale, suppress offers.</p>
+<a href="https://github.com/Dharamdeep/auralis/blob/main/engine.js">Inspect the engine on GitHub →</a></details></section>
+<section id="technology"><h2>Technology comparison</h2>
+<p>Compare the browser demo and optional local tools with possible production choices. No live enterprise connectors are enabled.</p>
+<table><thead><tr><th>Capability</th><th>Current POC</th><th>Proposed enterprise</th></tr></thead><tbody>
+<tr><th>Channels</th><td>HTML and JavaScript simulate voice, chat, email and web on GitHub Pages.</td><td>Amazon Connect contact flows and a server-side event adapter, or another contact center.</td></tr>
+<tr><th>Speech</th><td>Sample audio with prepared text, browser dictation or optional local Vosk.</td><td>Streaming transcription and speech synthesis with recording and retention controls.</td></tr>
+<tr><th>Identity &amp; data</th><td>Simulated verification and fictional profiles.</td><td>Trusted identity provider and AEP Real-Time Customer Profile or another permitted data source.</td></tr>
+<tr><th>Intent</th><td>JavaScript rules and a small Naive Bayes classifier.</td><td>Validated classifier or language model with confidence thresholds. Separate rules authorise actions.</td></tr>
+<tr><th>Automation Genesis</th><td>Predefined steps, workflow replay and simulated approvals in one tab.</td><td>Build a library from redacted tickets. Test AI-assisted drafts in isolation, review, version and roll back releases.</td></tr>
+<tr><th>Execution</th><td>Simulated account updates. Separate Python, FastAPI and PostgreSQL lab.</td><td>Authenticated service APIs, durable case state and a queue for background work.</td></tr>
+<tr><th>Lead management</th><td>Opted-in callbacks saved in browser storage.</td><td>Salesforce, Dynamics or an existing CRM with consent evidence, owner and duplicate checks.</td></tr>
+<tr><th>Capacity</th><td>Up to eight browser Web Workers process synthetic requests.</td><td>Container workers on Kubernetes with KEDA or a managed autoscaling service.</td></tr>
+<tr><th>Monitoring</th><td>Case history and execution logs.</td><td>Redacted OpenTelemetry traces, audit records and alerts for delays or failed actions.</td></tr>
+</tbody></table></section>
+<section><h2>How capacity would grow</h2>
+<div class="steps"><article><h3>Keep calls responsive</h3>Reserve capacity for live conversations. Store session state outside workers and queue slower jobs such as CRM updates separately.</article>
+<article><h3>Scale with demand</h3>Add workers as concurrent sessions and queue age rise. Respect downstream API limits. Drain active sessions before removing capacity.</article>
+<article><h3>Recover safely</h3>Give each action a unique key to prevent duplicate repairs. Check uncertain outcomes before retrying and route failures to a specialist.</article></div>
+<a href="scale.html">Run the browser scaling demo →</a>
+<p class="note">Synthetic request counts do not establish concurrent call capacity.</p>
+<h3>What a pilot should prove</h3><p>Start with anonymised historical cases. Compare recommendations with known outcomes before allowing limited, reversible actions. Test peak traffic and outages. Measure verified resolution, repeat contacts, response time, lead quality and cost per resolved case before expanding.</p></section></main>
+<footer><div class="wrap"><a href="./">← Auralis</a></div></footer>
+<script>
+const byId=id=>document.getElementById(id);
+function update(){
+ const c=byId('channel').value,d=byId('profile').value;
+ byId('contact').textContent=c;
+ byId('data').textContent=d;
+ byId('example').textContent=c==='Amazon Connect'&&d.startsWith('Adobe')?'One possible implementation uses a Connect flow to invoke AWS Lambda for a short lookup. A backend service queries AEP with an authorised identity namespace and returns only the fields the workflow needs.':'Changing providers requires a new connector and field mapping. The same resolution rules can be reused once the new connector passes integration tests.';
+}
+for(const id of ['channel','profile'])byId(id).onchange=update;
+update()
+</script></body></html>

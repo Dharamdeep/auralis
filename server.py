@@ -26,6 +26,7 @@ async def automation():
 @app.get("/{asset}")
 def asset_file(asset: str):
     if asset not in {
+        "enterprise.html",
         "scale.html",
         "site.css", "support.html",
         "scale.js",
