@@ -27,11 +27,11 @@ article{position:relative;background:#f4f4f2;padding:19px;border-top:4px solid #
 <strong>Production requires integration</strong><p>Connectors, infrastructure, security reviews and usage costs depend on your environment.</p></aside></div></header>
 <main><section id="flow"><h2>From customer call to resolution</h2>
 <p>Choose two platforms to illustrate the proposed data flow. These selections change the diagram only. No data leaves the page through these controls.</p>
-<div class="pair"><label>CONTACT CENTER<select id="channel"><option>Amazon Connect</option><option>Genesys Cloud</option><option>Existing contact center</option></select></label>
-<label>CUSTOMER DATA<select id="profile"><option>Adobe Experience Platform (AEP)</option><option>Customer data platform</option><option>Internal profile service</option></select></label></div>
+<div class="pair"><label>CONTACT CENTER<select id="channel"><option>Cloud contact center (CCaaS)</option><option>On-premises contact center</option><option>Digital support platform</option></select></label>
+<label>CUSTOMER DATA<select id="profile"><option>Customer Data Platform (CDP)</option><option>Customer relationship management (CRM) system</option><option>Internal profile service</option></select></label></div>
 <div class="flow" aria-live="polite">
-<article><h3 id="contact">Amazon Connect</h3>Route the call or chat. Send a contact ID, channel and permitted transcript events to a secure service. Keep the channel open for replies or transfer.</article>
-<article><h3 id="data">Adobe Experience Platform (AEP)</h3>After identity verification, map the verified ID to a customer profile. Request only permitted fields such as plan and contact preferences.</article>
+<article><h3 id="contact">Cloud contact center (CCaaS)</h3>Route the call or chat. Send a contact ID, channel and permitted transcript events to a secure service. Keep the channel open for replies or transfer.</article>
+<article><h3 id="data">Customer Data Platform (CDP)</h3>After identity verification, map the verified ID to a customer profile. Request only permitted fields such as plan and contact preferences.</article>
 <article><h3>Auralis workers</h3>Read current account status from the service that owns it. Select an approved fix, check permissions, execute it through an API and verify the result.</article>
 <article><h3>Service desk &amp; CRM</h3>Return the outcome to the customer. Transfer unresolved cases with context. After resolution, log a relevant callback only if the customer opts in.</article>
 </div>
@@ -39,19 +39,19 @@ article{position:relative;background:#f4f4f2;padding:19px;border-top:4px solid #
 <details><summary><b>How replaceable adapters work</b></summary>
 <p>An adapter translates a platform’s data into the format Auralis expects. The JavaScript engine already accepts replaceable functions for identity, profile, intent, diagnosis, action and recording. The demo supplies simulated answers.</p>
 <p>For production, build authenticated server-side connectors for each system, including the contact channel. Map identifiers and event formats, check permission scopes and test timeouts and failures. Keep credentials off the browser. If identity is uncertain, stop account changes. If contact preferences are missing or stale, suppress offers.</p>
-<a href="https://github.com/Dharamdeep/auralis/blob/main/engine.js">Inspect the engine on GitHub →</a></details></section>
+<a href="https://github.com/Dharamdeep/auralis/blob/main/engine.js">Inspect the engine in the source code →</a></details></section>
 <section id="technology"><h2>Technology comparison</h2>
 <p>Compare the browser demo and optional local tools with possible production choices. No live enterprise connectors are enabled.</p>
 <table><thead><tr><th>Capability</th><th>Current POC</th><th>Proposed enterprise</th></tr></thead><tbody>
-<tr><th>Channels</th><td>HTML and JavaScript simulate voice, chat, email and web on GitHub Pages.</td><td>Amazon Connect contact flows and a server-side event adapter, or another contact center.</td></tr>
-<tr><th>Speech</th><td>Sample audio with prepared text, browser dictation or optional local Vosk.</td><td>Streaming transcription and speech synthesis with recording and retention controls.</td></tr>
-<tr><th>Identity &amp; data</th><td>Simulated verification and fictional profiles.</td><td>Trusted identity provider and AEP Real-Time Customer Profile or another permitted data source.</td></tr>
+<tr><th>Channels</th><td>HTML and JavaScript simulate voice, chat, email and web on a static website.</td><td>Connect your existing contact center to a server-side adapter that translates incoming events.</td></tr>
+<tr><th>Speech</th><td>Sample audio with prepared text, browser dictation or optional local transcription.</td><td>Streaming transcription and speech synthesis with recording and retention controls.</td></tr>
+<tr><th>Identity &amp; data</th><td>Simulated verification and fictional profiles.</td><td>Trusted identity provider and an authorised customer profile service.</td></tr>
 <tr><th>Intent</th><td>JavaScript rules and a small Naive Bayes classifier.</td><td>Validated classifier or language model with confidence thresholds. Separate rules authorise actions.</td></tr>
 <tr><th>Automation Genesis</th><td>Predefined steps, workflow replay and simulated approvals in one tab.</td><td>Build a library from redacted tickets. Test AI-assisted drafts in isolation, review, version and roll back releases.</td></tr>
 <tr><th>Execution</th><td>Simulated account updates. Separate Python, FastAPI and PostgreSQL lab.</td><td>Authenticated service APIs, durable case state and a queue for background work.</td></tr>
-<tr><th>Lead management</th><td>Opted-in callbacks saved in browser storage.</td><td>Salesforce, Dynamics or an existing CRM with consent evidence, owner and duplicate checks.</td></tr>
-<tr><th>Capacity</th><td>Up to eight browser Web Workers process synthetic requests.</td><td>Container workers on Kubernetes with KEDA or a managed autoscaling service.</td></tr>
-<tr><th>Monitoring</th><td>Case history and execution logs.</td><td>Redacted OpenTelemetry traces, audit records and alerts for delays or failed actions.</td></tr>
+<tr><th>Lead management</th><td>Opted-in callbacks saved in browser storage.</td><td>Your existing CRM with consent evidence, owner and duplicate checks.</td></tr>
+<tr><th>Capacity</th><td>Up to eight browser Web Workers process synthetic requests.</td><td>Container workers that scale with queue depth and waiting time.</td></tr>
+<tr><th>Monitoring</th><td>Case history and execution logs.</td><td>Redacted execution traces, audit records and alerts for delays or failed actions.</td></tr>
 </tbody></table></section>
 <section><h2>How capacity would grow</h2>
 <div class="steps"><article><h3>Keep calls responsive</h3>Reserve capacity for live conversations. Store session state outside workers and queue slower jobs such as CRM updates separately.</article>
@@ -67,7 +67,9 @@ function update(){
  const c=byId('channel').value,d=byId('profile').value;
  byId('contact').textContent=c;
  byId('data').textContent=d;
- byId('example').textContent=c==='Amazon Connect'&&d.startsWith('Adobe')?'One possible implementation uses a Connect flow to invoke AWS Lambda for a short lookup. A backend service queries AEP with an authorised identity namespace and returns only the fields the workflow needs.':'Changing providers requires a new connector and field mapping. The same resolution rules can be reused once the new connector passes integration tests.';
+ const intake=['A routing flow forwards the request','A secure gateway forwards the request','A messaging adapter forwards the request'][byId('channel').selectedIndex];
+ const source=['the customer data platform','the CRM system','the internal profile service'][byId('profile').selectedIndex];
+ byId('example').textContent=intake+' to Auralis. After verification, the profile adapter retrieves only the permitted fields from '+source+'. The same resolution rules can then apply.';
 }
 for(const id of ['channel','profile'])byId(id).onchange=update;
 update()
