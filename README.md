@@ -6,6 +6,20 @@
 
 [Combined architecture and Genesis lab](https://dharamdeep.github.io/auralis/genesis.html) · [Two-case walkthrough](ARCHITECTURE.md#auralis-and-automation-genesis)
 
+## Local Qwen with Ollama
+
+The public site replays saved model output for matching examples only. Live analysis runs on your own machine. Use fictional messages. Install [Ollama](https://ollama.com/download) and start it locally (run `ollama serve` in another terminal if needed). Keep the default loopback address. From the repository on a supported Python 3.12 Linux or macOS system run
+
+```sh
+ollama pull qwen2.5:0.5b
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m uvicorn server:app --host 127.0.0.1 --port 8108
+```
+
+Open [the local demo](http://127.0.0.1:8108/genesis.html#demo). Send the Studio sample, then click **Analyse with local Qwen**. Repeat after confirming the guided Chat sync fix to draft a reviewer note. Only the opening message (including any email subject) and the guided sync success flag go to the local API. Model output is advisory, can be inaccurate and is displayed as plain text. No model output is executed. The endpoint uses Ollama on 127.0.0.1 port 11434 and validates structured output. If unavailable, the existing classifier and workflow still work. Keep this unauthenticated development service local.
+
 ## Voice and channel demo
 
 [Open the desk](https://dharamdeep.github.io/auralis/genesis.html#demo). Play the sample call, check the transcript and send it. Verify the demo identity, approve the device change, confirm success and request a callback. Review the decision trace, download case evidence and check the lead register. Try declining the offer or asking for a specialist. The sample audio was synthesized with Flite.

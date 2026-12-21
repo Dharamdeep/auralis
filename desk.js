@@ -50,9 +50,57 @@
   };
   const button=(event,label)=>'<button data-event="'+event+'">'+label+'</button>';
   const controls={ask:[],auth:[['verify','Verify demo identity'],['fail','Fail verification']],approve:[['approve','Approve repair'],['reject','Decline']],check:[['fixed','Yes, resolved'],['retry','Still broken']],offer:[['lead','Request callback'],['reject','No thanks']],closed:[]};
+  // The assistant only renders text. It cannot send workflow events.
+  const localAI=['localhost','127.0.0.1'].includes(location.hostname);
+  const examples=[[{"message": "I cannot activate Studio on my laptop. Three more employees need access.", "confirmed_refresh": false}, {"model": "qwen2.5:0.5b", "summary": "Could not activate Studio on your laptop.", "buying_quote": "Three more employees need access."}], [{"message": "My team workspace has stopped syncing.", "confirmed_refresh": false}, {"model": "qwen2.5:0.5b", "summary": "Team workspace is not syncing.", "buying_quote": ""}], [{"message": "My team workspace has stopped syncing.", "confirmed_refresh": true}, {"model": "qwen2.5:0.5b", "summary": "Team workspace is not syncing.", "buying_quote": "", "draft_note": "Refresh the stale workspace index and verify the latest files are visible."}]];
+  let aiKey,aiRequest;
+  function renderAI(ticket,row){
+    const message=ticket?.chat.find(([who])=>who==='You')?.[1];
+    const confirmed_refresh=!!(ticket?.guided&&ticket.resolved);
+    const key=JSON.stringify([ticket&&row.id,message,confirmed_refresh]);
+    if(key===aiKey)return;
+    aiKey=key;
+    aiRequest?.abort();
+    const panel=$('aiText'),ask=$('askAI');
+    ask.hidden=true;ask.disabled=false;
+    panel.textContent=localAI?'Send a request to enable local analysis.':'Browser rules active. Send the Studio or workspace example to see recorded Qwen output.';
+    if(!message)return;
+    const show=(result,label)=>{
+      panel.textContent=[label+' · '+result.model,result.summary,
+        result.buying_quote?'Possible buying signal · “'+result.buying_quote+'”':'No additional access request quoted.',
+        result.draft_note?'Draft for review · '+result.draft_note:''].filter(Boolean).join('\n\n');
+    };
+    if(!localAI){
+      const example=examples.find(([input])=>input.message===message&&input.confirmed_refresh===confirmed_refresh);
+      if(example)show(example[1],'Recorded output · no live inference');
+      else panel.textContent='Browser rules active. Live Qwen analysis requires the local app.';
+      return;
+    }
+    panel.textContent='Optional · Send the initial message and sync resolution flag to Ollama on this computer.';
+    ask.hidden=false;
+    ask.onclick=async()=>{
+      const controller=aiRequest=new AbortController();
+      const timer=setTimeout(()=>controller.abort(),95000);
+      ask.disabled=true;
+      panel.textContent='Waiting for local Qwen… You can continue the demo.';
+      try{
+        const res=await fetch('/desk/qwen',{method:'POST',headers:{'Content-Type':'application/json','X-Auralis':'demo'},
+          signal:controller.signal,body:JSON.stringify({message,confirmed_refresh})});
+        if(!res.ok)throw Error();
+        const result=await res.json();
+        if(key===aiKey)show(result,'Live local result');
+      }catch{
+        if(key===aiKey)panel.textContent='No local result. Check Ollama and the model. Browser rules remain active.';
+      }finally{
+        clearTimeout(timer);
+        if(key===aiKey)ask.disabled=false;
+      }
+    };
+  }
   function draw(){
     const {ticket:t,phase:n,registry,history,kind}=lab.view;
     const free=!t||t.stage==='closed',row=history.at(-1);
+    renderAI(t,row);
     $('intake').disabled=!free;
     $('follow').hidden=free;
     $('exportCase').disabled=!t;

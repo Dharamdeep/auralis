@@ -49,7 +49,7 @@ button:disabled{opacity:.55;cursor:default}
 .sessions div:after{content:"↕";position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:24px;line-height:36px;color:var(--gold)}
 .agent{width:100%;justify-content:center;text-align:center;font-size:22px;padding:12px}
 @media(max-width:550px){.sessions{gap:4px;font-size:12px}.agent{font-size:17px;gap:6px}}
-details{margin-top:16px}summary{cursor:pointer;font-weight:bold}details p{font-size:16px}.dark summary{color:#ffca49}#saved{margin-top:18px}#demo{scroll-margin-top:10px}</style>
+details{margin-top:16px}summary{cursor:pointer;font-weight:bold}details p{font-size:16px}.dark summary{color:#ffca49}#saved{margin-top:18px}#demo{scroll-margin-top:10px}[hidden]{display:none!important}</style>
 <link rel="stylesheet" href="site.css"><nav class="sitebar" aria-label="Main"><a href="./">Auralis</a><a href="./#demo">Try the demo</a><a href="genesis.html">How it works</a><a href="scale.html">Scaling</a><a href="enterprise.html">Enterprise</a></nav>
 <header><div class="wrap"><div><div style="font:600 17px/1.4 Arial;max-width:420px;text-wrap:balance"><strong style="display:block;letter-spacing:3px;font-size:22px;margin-bottom:4px">AURALIS</strong><b style="color:#ffb500">Au</b>tonomous <b style="color:#ffb500">R</b>esolution <b style="color:#ffb500">A</b>nd <b style="color:#ffb500">L</b>ead <b style="color:#ffb500">I</b>ntelligence <b style="color:#ffb500">S</b>ystem</div>
 <h1>Autonomous contact center<br><em>and lead generation</em></h1>
@@ -78,7 +78,11 @@ details{margin-top:16px}summary{cursor:pointer;font-weight:bold}details p{font-s
 <div id="follow" hidden><label>Customer reply<textarea id="reply" rows="2" maxlength="400"></textarea></label><button id="sendReply">Send reply</button></div>
 <div id="conversation"></div><div id="actions"></div>
 <details id="workshop"><summary>Save a new fix for future calls</summary><p>Demo only. You simulate both reviewers. In production, separate engineering and security reviewers would sign off on the tested version before release.</p><div id="factory"></div><pre id="reviewLog" style="color:#333"></pre><a id="fullDesk" hidden href="http://127.0.0.1:8090/#contact">Open the full local Genesis desk ↗</a></details></div>
-<div class="panel dark"><h3>What Auralis understands</h3><p id="intent"></p><h3>Possible sales need</h3><p id="signal"></p><details><summary>See the steps behind this decision</summary><p id="caseTitle"></p><pre id="trace"></pre><button id="exportCase">Download case evidence</button><h3>Case history</h3><div id="history"></div><small>PREVENTION REVIEW</small><p id="prevent"></p></details></div></div>
+<div class="panel dark"><h3>What Auralis understands</h3><p id="intent"></p><h3>Possible sales need</h3><p id="signal"></p>
+<div style="border-top:2px solid #ffb500;padding-top:12px;overflow-wrap:anywhere">
+<h3>Qwen via Ollama</h3><p id="aiText" role="status" style="white-space:pre-line"></p>
+<button id="askAI" hidden>Analyse with local Qwen</button>
+<p style="font-size:14px">Advisory only. Rules control repairs and callbacks. <a style="color:#ffbf24" href="enterprise.html#qwen">How it works →</a></p></div><details><summary>See the steps behind this decision</summary><p id="caseTitle"></p><pre id="trace"></pre><button id="exportCase">Download case evidence</button><h3>Case history</h3><div id="history"></div><small>PREVENTION REVIEW</small><p id="prevent"></p></details></div></div>
 <details class="panel" id="saved"><summary>Saved callback requests</summary>
 <p>Repeat requests for the same customer and offer share one open lead. Opted-in leads stay in this browser across reloads and lab resets. Case history and workshop releases last until reload or reset. No real messages or calls are sent.</p>
 <div id="leads"></div><button id="exportLeads">Download leads</button><button id="clearLeads">Clear saved leads</button></details></div></section>
@@ -92,7 +96,7 @@ details{margin-top:16px}summary{cursor:pointer;font-weight:bold}details p{font-s
 <details><summary>See the approved fixes</summary><p>The demo starts with three approved examples from fictional case history and one combined workflow. Each entry lists its approved operations and the account fields checked after execution. Watch for a new entry after publishing the sync repair.</p><div id="catalog"></div>
 <a href="architecture.html">Inspect a repair step by step →</a></details><details><summary>What happens if the fix fails?</summary><p>Auralis stops the repair and passes the case to a specialist. The customer gets help without a sales pitch.</p><a href="resilience.html">Test a failed repair →</a></details></div></section></main>
 <footer class="dark"><div class="wrap row"><a href="resilience.html">Test a failed repair</a><a href="support.html">More practice cases</a><a href="architecture.html">Technical walkthrough</a><a href="https://github.com/Dharamdeep/auralis">Source code ↗</a></div></footer>
-<script src="engine.js?v=studio1"></script><script src="catalog.js"></script><script src="genesis.js?v=studio1"></script><script src="desk.js?v=studio1"></script><script>
+<script src="engine.js?v=studio1"></script><script src="catalog.js"></script><script src="genesis.js?v=studio1"></script><script src="desk.js?v=qwen1"></script><script>
 const steps=document.querySelectorAll('[data-note]');
 steps.forEach(step=>{
   step.setAttribute('aria-pressed','false');

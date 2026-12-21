@@ -40,14 +40,20 @@ article{position:relative;background:#f4f4f2;padding:19px;border-top:4px solid #
 <p>An adapter translates a platform’s data into the format Auralis expects. The JavaScript engine already accepts replaceable functions for identity, profile, intent, diagnosis, action and recording. The demo supplies simulated answers.</p>
 <p>For production, build authenticated server-side connectors for each system, including the contact channel. Map identifiers and event formats, check permission scopes and test timeouts and failures. Keep credentials off the browser. If identity is uncertain, stop account changes. If contact preferences are missing or stale, suppress offers.</p>
 <a href="https://github.com/Dharamdeep/auralis/blob/main/engine.js">Inspect the engine in the source code →</a></details></section>
+<section id="qwen"><h2>Where Qwen fits</h2>
+<p>Qwen is the language model. Ollama runs it on your computer. The assistant summarises the initial request, quotes possible demand for more seats and drafts a review note after a confirmed guided workspace fix.</p>
+<div class="steps"><article><h3>Public demo</h3>See recorded Qwen outputs for matching examples. Custom requests use browser classification and rules. The website sends no requests to Ollama.</article>
+<article><h3>Local app</h3>Choose Analyse with local Qwen after sending a fictional request. FastAPI passes the message and a resolution flag to local Ollama. No paid model API key is required.</article>
+<article><h3>Decision controls</h3>Model suggestions can be wrong. They cannot grant access, publish automations or create leads. The workflow continues even if the model is offline.</article></div>
+<a href="genesis.html#demo">Try the demo →</a> · <a href="https://github.com/Dharamdeep/auralis#local-qwen-with-ollama">Local setup →</a></section>
 <section id="technology"><h2>Technology comparison</h2>
 <p>Compare the browser demo and optional local tools with possible production choices. No live enterprise connectors are enabled.</p>
 <table><thead><tr><th>Capability</th><th>Current POC</th><th>Proposed enterprise</th></tr></thead><tbody>
 <tr><th>Channels</th><td>HTML and JavaScript simulate voice, chat, email and web on a static website.</td><td>Use Amazon Connect contact flows and a server-side adapter to translate incoming events.</td></tr>
 <tr><th>Speech</th><td>Sample audio with prepared text, browser dictation or optional local transcription.</td><td>Streaming transcription and speech synthesis with recording and retention controls.</td></tr>
 <tr><th>Identity &amp; data</th><td>Simulated verification and fictional profiles.</td><td>Trusted identity provider and an authorised customer profile service.</td></tr>
-<tr><th>Intent</th><td>JavaScript rules and a small Naive Bayes classifier.</td><td>Validated classifier or language model with confidence thresholds. Separate rules authorise actions.</td></tr>
-<tr><th>Automation Genesis</th><td>Predefined steps, workflow replay and simulated approvals in one tab.</td><td>Build a library from redacted tickets. Test AI-assisted drafts in isolation, review, version and roll back releases.</td></tr>
+<tr><th>Intent</th><td>JavaScript rules and Naive Bayes for routing. Optional local Qwen 2.5 via Ollama for advisory analysis.</td><td>Validated classifier or language model with confidence thresholds. Separate rules authorise actions.</td></tr>
+<tr><th>Automation Genesis</th><td>Predefined steps, replay and simulated approvals. Qwen can draft a review note for the confirmed sync fix.</td><td>Build a library from redacted tickets. Test AI-assisted drafts in isolation, review, version and roll back releases.</td></tr>
 <tr><th>Execution</th><td>Simulated account updates. Separate Python, FastAPI and PostgreSQL lab.</td><td>Authenticated service APIs, durable case state and a queue for background work.</td></tr>
 <tr><th>Lead management</th><td>Opted-in callbacks saved in browser storage.</td><td>Your existing CRM with consent evidence, owner and duplicate checks.</td></tr>
 <tr><th>Capacity</th><td>Up to eight browser Web Workers process synthetic requests.</td><td>Container workers that scale with queue depth and waiting time.</td></tr>

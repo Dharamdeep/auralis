@@ -7,10 +7,12 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from spine.service import lifespan
 from spine.runtime import router
+from assistant_api import router as assistant_router
 
 ROOT = Path(__file__).resolve().parent
 app = FastAPI(title="Auralis sandbox", lifespan=lifespan)
 app.include_router(router)
+app.include_router(assistant_router)
 
 
 @app.get("/")
