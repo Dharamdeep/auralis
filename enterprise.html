@@ -27,10 +27,10 @@ article{position:relative;background:#f4f4f2;padding:19px;border-top:4px solid #
 <strong>Production requires integration</strong><p>Connectors, infrastructure, security reviews and usage costs depend on your environment.</p></aside></div></header>
 <main><section id="flow"><h2>From customer call to resolution</h2>
 <p>Choose two platforms to illustrate the proposed data flow. These selections change the diagram only. No data leaves the page through these controls.</p>
-<div class="pair"><label>CONTACT CENTER<select id="channel"><option>Cloud contact center (CCaaS)</option><option>On-premises contact center</option><option>Digital support platform</option></select></label>
+<div class="pair"><label>CONTACT CENTER<select id="channel"><option>Amazon Connect (AWS)</option><option>On-premises contact center</option><option>Digital support platform</option></select></label>
 <label>CUSTOMER DATA<select id="profile"><option>Customer Data Platform (CDP)</option><option>Customer relationship management (CRM) system</option><option>Internal profile service</option></select></label></div>
 <div class="flow" aria-live="polite">
-<article><h3 id="contact">Cloud contact center (CCaaS)</h3>Route the call or chat. Send a contact ID, channel and permitted transcript events to a secure service. Keep the channel open for replies or transfer.</article>
+<article><h3 id="contact">Amazon Connect (AWS)</h3>Route the call or chat. Send a contact ID, channel and permitted transcript events to a secure service. Keep the channel open for replies or transfer.</article>
 <article><h3 id="data">Customer Data Platform (CDP)</h3>After identity verification, map the verified ID to a customer profile. Request only permitted fields such as plan and contact preferences.</article>
 <article><h3>Auralis workers</h3>Read current account status from the service that owns it. Select an approved fix, check permissions, execute it through an API and verify the result.</article>
 <article><h3>Service desk &amp; CRM</h3>Return the outcome to the customer. Transfer unresolved cases with context. After resolution, log a relevant callback only if the customer opts in.</article>
@@ -43,7 +43,7 @@ article{position:relative;background:#f4f4f2;padding:19px;border-top:4px solid #
 <section id="technology"><h2>Technology comparison</h2>
 <p>Compare the browser demo and optional local tools with possible production choices. No live enterprise connectors are enabled.</p>
 <table><thead><tr><th>Capability</th><th>Current POC</th><th>Proposed enterprise</th></tr></thead><tbody>
-<tr><th>Channels</th><td>HTML and JavaScript simulate voice, chat, email and web on a static website.</td><td>Connect your existing contact center to a server-side adapter that translates incoming events.</td></tr>
+<tr><th>Channels</th><td>HTML and JavaScript simulate voice, chat, email and web on a static website.</td><td>Use Amazon Connect contact flows and a server-side adapter to translate incoming events.</td></tr>
 <tr><th>Speech</th><td>Sample audio with prepared text, browser dictation or optional local transcription.</td><td>Streaming transcription and speech synthesis with recording and retention controls.</td></tr>
 <tr><th>Identity &amp; data</th><td>Simulated verification and fictional profiles.</td><td>Trusted identity provider and an authorised customer profile service.</td></tr>
 <tr><th>Intent</th><td>JavaScript rules and a small Naive Bayes classifier.</td><td>Validated classifier or language model with confidence thresholds. Separate rules authorise actions.</td></tr>
@@ -67,7 +67,7 @@ function update(){
  const c=byId('channel').value,d=byId('profile').value;
  byId('contact').textContent=c;
  byId('data').textContent=d;
- const intake=['A routing flow forwards the request','A secure gateway forwards the request','A messaging adapter forwards the request'][byId('channel').selectedIndex];
+ const intake=['An Amazon Connect flow forwards the request','A secure gateway forwards the request','A messaging adapter forwards the request'][byId('channel').selectedIndex];
  const source=['the customer data platform','the CRM system','the internal profile service'][byId('profile').selectedIndex];
  byId('example').textContent=intake+' to Auralis. After verification, the profile adapter retrieves only the permitted fields from '+source+'. The same resolution rules can then apply.';
 }
