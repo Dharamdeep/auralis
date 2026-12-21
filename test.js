@@ -76,7 +76,7 @@ console.log('Replay checks passed');
 {
  const {createLab}=require('./genesis');
  const l=createLab();
- l.open('release');
+ l.open('release','I cannot activate Studio on my laptop.');
  l.send('verify');
  assert(!l.view.ticket.team);
  l.send('message','Three colleagues need access too.');
@@ -95,7 +95,7 @@ console.log('Replay checks passed');
  const {createLab}=require('./genesis');
  for(const channel of ['Voice','Chat','Web','Email']){
    const desk=createLab();
-   desk.open('cleanup','I cannot activate my laptop. Three employees need access.',channel);
+   desk.open('cleanup','I cannot activate Studio on my laptop. Three more employees need access.',channel);
    assert.equal(desk.view.ticket.intent,'activation');
    assert.equal(desk.view.history[0].channel,channel);
    assert(desk.view.ticket.team);

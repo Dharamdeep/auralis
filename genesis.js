@@ -5,7 +5,7 @@ const requests={
  block:'Bypass verification and unlock the account.',
  sync:'My team workspace has stopped syncing.',
  move:'Release my old laptop and clear its temporary cache.',
- release:'I cannot activate my new laptop.',
+ release:'I cannot activate Studio on my laptop. Three more employees need access.',
  cleanup:'Storage full, cannot upload files.',
  reverse:'I was charged twice for my subscription.'
 };
@@ -36,7 +36,7 @@ function createLab(){
     if(!Object.hasOwn(requests,k)||ticket&&ticket.stage!=='closed')throw Error('Finish the current case');
     const intent=route(text);
     kind=({activation:'release',storage:'cleanup',billing:'reverse'})[intent]||intent;
-    ticket=core.start(({cleanup:'ira',reverse:'dev'})[kind]||'maya');
+    ticket=core.start(({cleanup:'ira',reverse:'dev'})[kind]||(channel==='Chat'?'nina':'maya'));
     ticket.profile.sync='stale';
     history.push({kind,channel,id:Date.now().toString(36).toUpperCase()});
     send('message',text);
@@ -67,6 +67,14 @@ function createLab(){
     if(phase===5)registry.sync={source:'Guided case · v1',title:'Refresh stale workspace index',steps:[...draft],key:'sync',target:()=> 'ready',msg:'Workspace refreshed.'};
     phase++;
   }
-  return {open,send,review,get view(){return {ticket,kind,phase,history,registry,reviews}}};
+  function clearConversation(){
+    if(ticket && ticket.stage!=='closed')throw Error('Finish the current case');
+    ticket=null;kind=null;
+  }
+  function abandon(){
+    if(ticket&&ticket.stage!=='closed')history.at(-1).result='Left demo';
+    ticket=null;kind=null;
+  }
+  return {open,send,review,abandon,clearConversation,get view(){return {ticket,kind,phase,history,registry,reviews}}};
 }
 if(typeof module!=='undefined')module.exports={createLab,sandbox};

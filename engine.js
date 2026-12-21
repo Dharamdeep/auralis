@@ -21,7 +21,8 @@ const profiles={
   maya:{name:'Maya Rao',slots:2,used:74,trash:6,consent:true,charges:1},
   dev:{name:'Dev Shah',slots:1,used:42,trash:0,consent:false,charges:2},
   ira:{name:'Ira Roy',slots:2,used:99,trash:8,consent:true,charges:1},
-  sam:{name:'Sam Patel',slots:2,used:88,trash:0,consent:null,charges:1}
+  sam:{name:'Sam Patel',slots:2,used:88,trash:0,consent:null,charges:1},
+  nina:{name:'Nina Kapoor',slots:2,used:54,trash:3,consent:true,charges:1}
 };
 function start(id){
   if(!Object.hasOwn(profiles,id))throw Error('Unknown account');
@@ -31,7 +32,7 @@ function start(id){
 // Replace these ports in a trusted runtime. Each turn operates on a private state snapshot.
 // Approved demo recipes. The release lab supplies its own session-scoped lookup.
 const templates={
- release:{title:'Release old device',key:'slots',target:()=>1,msg:'Old laptop released. Try activating again.',steps:['release']},
+ release:{title:'Release old device',key:'slots',target:()=>1,msg:'Old activation released. Try opening Studio on your laptop.',steps:['release']},
  reverse:{title:'Reverse duplicate',key:'charges',target:()=>1,msg:'Duplicate reversed. One payment remains.',steps:['reverse']},
  cleanup:{title:'Clear cache',key:'used',target:p=>p.used-p.trash,msg:'Cache cleared. Try uploading again.',steps:['cleanup']}
 };
@@ -165,7 +166,7 @@ function turn(state,event,text='',ports=adapters){
         if(!plan)return hand('No approved repair');
         return propose(s.intent,plan.title+'?');
       }
-      case 'activation':return read('slots')===2?propose('release','Both seats are occupied. Release the old laptop activation and keep the desktop active?'):hand('Activation limit is not the cause');
+      case 'activation':return read('slots')===2?propose('release','Studio is already active on two devices. Release the old laptop license and keep the desktop active?'):hand('Activation limit is not the cause');
       case 'billing':return read('charges')===2?propose('reverse','Two identical ₹1,499 payments settled. Reverse only the duplicate in the demo ledger?'):say('check','I found one settled payment. Does that explain the charge?');
       case 'invoice':s.receipt=read('invoice');return say('check',s.receipt+'. You can download the receipt below. Is that what you needed?');
       case 'plan':return say('check',read('plan')+'. Does that answer your question?');

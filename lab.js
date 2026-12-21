@@ -3,7 +3,7 @@ const el=id=>document.getElementById(id);
 const api=document.documentElement.dataset.api==='on';
 const cache=api?'auralis-api-session':'auralis-local-v2';
 let state,sid,busy=false,sound=false,rec;
-const samples={maya:'My team and I can’t activate my laptop',dev:'My card was charged twice',ira:'My cloud storage is full',sam:'I need a copy of my invoice'};
+const samples={maya:'I cannot activate Studio on my laptop. Three more employees need access.',dev:'My card was charged twice',ira:'My cloud storage is full',sam:'I need a copy of my invoice'};
 const actions={auth:{verify:'Approve demo sign-in',fail:'Decline sign-in'},approve:{approve:'Confirm action',reject:'Decline'},check:{fixed:'Yes, resolved',retry:'Still unresolved'},offer:{lead:'Request a callback',reject:'No thanks'},closed:{reset:'Try another request'}};
 async function callApi(path,body){
   const r=await fetch('/api/sessions'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});

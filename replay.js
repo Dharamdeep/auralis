@@ -1,7 +1,7 @@
 // Run isolated scenarios through the same transition function as the lab.
 const runtime = typeof module === 'undefined' ? {start,turn,adapters} : require('./engine.js');
 const scenarios = [
-  ['Device activation','maya','My team cannot activate a new laptop'],
+  ['Studio activation','maya','I cannot activate Studio on my laptop. Three more employees need access.'],
   ['Duplicate payment','dev','My card was charged twice'],
   ['Storage cleanup','ira','My cloud storage is full'],
   ['Failed identity','sam','I need a tax invoice'],

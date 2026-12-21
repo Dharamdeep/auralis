@@ -10,6 +10,15 @@
     try{localStorage.setItem(storageKey,JSON.stringify(leads))}
     catch{note('Storage unavailable. Export the register before leaving.')}
   };
+  // Fold legacy repeated open callbacks without losing their original case evidence.
+  const match=(a,b)=>a.status==='Open'&&b.status==='Open'&&a.customer===b.customer&&a.reason===b.reason;
+  const unique=[];
+  for(const lead of leads){
+    const existing=unique.find(item=>match(item,lead));
+    if(existing)(existing.previousRequests??=[]).push(lead);
+    else unique.push(lead);
+  }
+  leads=unique;
   function download(name,value){
     const link=document.createElement('a');
     link.href=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));
@@ -36,7 +45,7 @@
   $('exportCase').onclick=()=>{
     const {ticket,history,phase}=lab.view;
     const row=history.at(-1);
-    download('case-'+row.id,{...row,lead:leads.find(l=>l.caseId===row.id),intent:ticket.intent,
+    download('case-'+row.id,{...row,lead:leads.find(l=>l.id===row.lead?.id),intent:ticket.intent,
       events:ticket.events,records:ticket.records,workshopPhase:phase,reviewEvents:lab.view.reviews,prevention:$('prevent').textContent});
   };
   const button=(event,label)=>'<button data-event="'+event+'">'+label+'</button>';
@@ -47,19 +56,19 @@
     $('intake').disabled=!free;
     $('follow').hidden=free;
     $('exportCase').disabled=!t;
-    $('intent').textContent=t?'Request · '+({activation:'Activate a device',move:'Move to another device',sync:'Sync a workspace',billing:'Check a payment',storage:'Free up storage',invoice:'Find an invoice',plan:'Check a plan'})[t.intent]:'Waiting for your message';
+    $('intent').textContent=t?'Request · '+({activation:'Activate Studio',move:'Move to another device',sync:'Sync a workspace',billing:'Check a payment',storage:'Free up storage',invoice:'Find an invoice',plan:'Check a plan'})[t.intent]:'Waiting for your message';
     if(t&&!['activation','move','sync','billing','storage','invoice','plan'].includes(t.intent))$('intent').textContent=t.stage==='closed'?'A specialist will help':'More information needed';
     if(t&&t.stage==='closed')$('intent').textContent=t.resolved?'Issue resolved':'Sent to a specialist';
-    $('workshop').hidden=!n&&kind!=='sync';
-    if(n===1)$('workshop').open=true;
+    if(n===1&&kind==='sync')$('workshop').open=true;
+    $('workshop').hidden=kind!=='sync'&&$('pick').value!=='sync';
     $('saved').hidden=!leads.length;
-    if(row?.lead)$('saved').open=true;
+    if(t&&row?.lead)$('saved').open=true;
     $('caseTitle').textContent=t?row.channel+' · '+row.id:'Ready for a request';
 
     $('conversation').replaceChildren();
     for(const [who,msg] of t?.chat||[]){
       const p=document.createElement('p'),b=document.createElement('b');
-      b.textContent=who==='You'?'Customer':'Auralis AI agent';
+      b.textContent=who==='You'?t.profile.name:'Auralis AI agent';
       p.append(b,msg);$('conversation').append(p);
     }
     $('conversation').scrollTop=$('conversation').scrollHeight;
@@ -68,15 +77,18 @@
     if(t&&['auth','approve','check'].includes(t.stage)&&!t.team&&!t.optout){
       $('actions').insertAdjacentHTML('beforeend',button('expand','Add context · Three colleagues need access'));
     }
-    $('signal').textContent=row?.lead?'Callback requested. See the saved lead below.':t?.stage==='closed'?'No sales follow-up.':!t?'Waiting for a conversation':t.hold||t.optout?'Sales follow-up suppressed':t.team?'Shared access · potential team plan':t.space?'Storage capacity · check usage after repair':'No sales signal yet';
+    $('signal').textContent=t&&row?.reused?'Already requested. Kept one open callback for this customer and offer.':t&&row?.lead?'Callback requested. See the saved lead below.':t?.stage==='closed'?'No sales follow-up.':!t?'Waiting for a conversation':t.hold||t.optout?'Sales follow-up suppressed':t.team?'Shared access · potential team plan':t.space?'Storage capacity · check usage after repair':'No sales signal yet';
     $('trace').textContent=t?[row.channel+' · '+row.mode+' · confirmed',...t.events.map(([v,m])=>v+'  '+m),
       ...(row.lead?['Opt-in recorded · '+row.lead.owner+' · '+row.lead.id]:[])].join('\n'):'Waiting for a request';
     $('catalog').innerHTML=Object.entries(registry).map(([k,r])=>'<div>'+(r.source||'Approved combination')+'<br><b>'+r.title+'</b><br>'+r.steps.join(' → ')+' · verify '+r.key+(k==='move'?' + used':'')+'</div>').join('');
-    const stages=['Choose workspace sync, verify identity and try the agent’s instructions. Confirm success to capture the solution.','Customer confirmed that refreshing the index worked. Capture the steps as a candidate for automation.','Guided solution captured. Replay on stale, healthy and blocked accounts.','Three checks passed. Only a stale index changed.','Engineering approved the repair. Security review is pending.','Both reviews passed. Release for future requests in this tab.','Version 1 released. Send another sync request and verify identity again.'];
+    const stages=['Choose workspace sync, verify identity and try the agent’s instructions. Confirm success to capture the solution.','Customer confirmed that refreshing the index worked. Capture the steps as a candidate for automation.','Guided solution captured. Replay on stale, healthy and blocked accounts.','Three checks passed. Only a stale index changed.','Engineering approved the repair. Security review is pending.','Both reviews passed. Release for future requests in this tab.','Version 1 released in this tab. Replay the issue and verify identity to see the automated repair.'];
     $('factory').innerHTML='<p>'+stages[n]+'</p>'+(n&&n<6?button(['','capture','test','engineering','security','publish'][n],['','Capture guided fix','Test draft','Approve as engineering','Approve as security','Publish repair'][n]):'')+(n>=2&&n<=5?button('rejectDraft','Reject draft'):'');
+    if(n===6&&(free||t.stage==='offer')){
+      $('factory').insertAdjacentHTML('beforeend',button('replay',free?'Replay same issue':'Skip callback & replay same issue'));
+    }
     $('reviewLog').textContent=lab.view.reviews.join('\n');
-    $('history').innerHTML=history.map((h,i)=>'<p>#'+(i+1)+' · '+h.channel+' · '+h.kind+' / '+h.result+'</p>').join('');
-    const completed=history.filter(h=>h.result==='Confirmed');
+    $('history').innerHTML=history.filter(h=>h.channel===channel).map((h,i)=>'<p>#'+(i+1)+' · '+h.channel+' · '+h.kind+' / '+h.result+'</p>').join('');
+    const completed=history.filter(h=>h.channel===channel&&h.result==='Confirmed');
     const counts=['release','cleanup','move','sync','reverse'].map(k=>[k,completed.slice(-5).filter(h=>h.kind===k).length,completed.slice(-10,-5).filter(h=>h.kind===k).length]).sort((a,b)=>b[1]-a[1]);
     const [key,total,prior]=counts[0];
     $('prevent').textContent=total<2?'Repeat a request to flag a recurring issue.':key+' · '+total+' in the latest five confirmed cases, '+prior+' in the previous five (available samples). Service owner review — '+({sync:'inspect index invalidation after workspace changes.',move:'review device migration defaults.',release:'check whether retired devices retain seats.',cleanup:'review cache expiry.',reverse:'check duplicate payment retries.'})[key];
@@ -84,7 +96,14 @@
   $('pick').innerHTML=Object.entries(requests).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
   $('pick').value='release';
   function choose(next){
+    lab.clearConversation();
+    if(next!==channel)$('pick').value=next==='Chat'?'sync':'release';
     channel=next;mode='Typed';
+    window.speechSynthesis?.cancel();
+    $('reply').value='';
+    $('saved').open=false;
+    $('trace').closest('details').open=false;
+    $('workshop').open=false;
     for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.textContent===channel);
     $('voice').hidden=channel!=='Voice';
     $('subjectBox').hidden=channel!=='Email';
@@ -93,13 +112,31 @@
     $('subject').value='';
     note('');draw();
   }
-  for(const b of $('tabs').children)b.onclick=()=>choose(b.textContent);
+  for(const b of $('tabs').children)b.onclick=()=>{
+    if(b.textContent===channel)return;
+    const t=lab.view.ticket;
+    if(t&&t.stage!=='closed'){
+      if(t.stage==='offer')submit('reject');
+      else if(confirm('Leave this demo conversation and switch channels? Saved leads and published repairs will stay.'))lab.abandon();
+      else return;
+    }
+    choose(b.textContent);
+  };
   $('pick').onchange=()=>choose(channel);
   $('entry').oninput=()=>{mode='Edited'};
   function submit(a){
     if(busy)return;
     const {history}=lab.view;
     if(a==='reset'){lab=createLab();$('reply').value='';$('pick').value='release';choose('Voice');return}
+    if(a==='replay'){
+      if(lab.view.phase!==6)return;
+      if(lab.view.ticket?.stage==='offer')submit('reject');
+      $('pick').value='sync';
+      choose(channel);
+      submit('open');
+      $('conversation').scrollIntoView({block:'center'});
+      return;
+    }
     if(a==='open'){
       const text=((channel==='Email'?$('subject').value+' ':'')+$('entry').value).trim();
       if(!text)return note('Enter a fictional request first.');
@@ -111,14 +148,22 @@
       if(!$('reply').value.trim())return;
       lab.send('message',$('reply').value.trim());$('reply').value='';
     }else if(['capture','test','engineering','security','publish','rejectDraft'].includes(a)){
-      lab.review(a==='rejectDraft'?'reject':a);draw();return;
+      lab.review(a==='rejectDraft'?'reject':a);draw();
+      if(a==='publish')$('factory').scrollIntoView({block:'center'});
+      return;
     }else lab.send(a);
     const row=history.at(-1),t=lab.view.ticket;
     if(t.stage==='closed')$('reply').value='';
     if(a==="reject"&&t.resolved)t.events.push([t.version,"Callback declined · no lead"]);
     if(row.lead&&!row.lead.id){
       Object.assign(row.lead,{id:'L-'+row.id,caseId:row.id,channel,customer:t.profile.name,source:channel,consent:true});
-      leads.unshift({...row.lead});save();register();
+      const existing=leads.find(item=>match(item,row.lead));
+      if(existing){
+        (existing.previousRequests??=[]).push({...row.lead});
+        row.lead.id=existing.id;
+        row.reused=true;
+      }else leads.unshift({...row.lead});
+      save();register();
     }
     draw();
     if(channel==='Voice'&&$('speak').checked&&window.speechSynthesis){
@@ -154,11 +199,11 @@
   }
   $('sample').onclick=async()=>{
     lock(true);$('entry').value='';note('Playing the recorded customer request…');
-    const audio=new Audio('sample.mp3');
+    const audio=new Audio('sample.mp3?studio=1');
     audio.onended=async()=>{
-      if(!local)return finish('I cannot activate my laptop. Three employees need access.','Recorded sample · prepared transcript');
+      if(!local)return finish('I cannot activate Studio on my laptop. Three more employees need access.','Recorded sample · prepared transcript');
       note('Transcribing locally…');
-      try{const r=await decode(await (await fetch('sample.mp3')).blob());finish(r.text,'Local Vosk',r.confidence)}catch{finish()}
+      try{const r=await decode(await (await fetch('sample.mp3?studio=1')).blob());finish(r.text,'Local Vosk',r.confidence)}catch{finish()}
     };
     audio.onerror=()=>finish();
     try{await audio.play()}catch{finish()}

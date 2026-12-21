@@ -2,16 +2,16 @@
 importScripts('engine.js');
 // Fictional customers supply the approvals. The engine still enforces every gate.
 const fixtures=[
- ['maya','My team cannot activate my laptop','verify approve fixed lead'],
+ ['maya','My team cannot activate Studio on my laptop','verify approve fixed lead'],
  ['ira','Storage full','verify approve fixed reject'],
  ['dev','Charged twice','verify approve fixed'],
  ['maya','Invoice please','verify fixed'],
- ['sam','Cannot activate my laptop','fail'],
- ['maya','My team cannot activate my laptop','verify approve fixed reject'],
+ ['sam','Cannot activate Studio on my laptop','fail'],
+ ['maya','My team cannot activate Studio on my laptop','verify approve fixed reject'],
  ['maya','My laptop cannot activate','verify approve fixed'],
  ['maya','I need a human',''],
  ['ira','Storage full','verify approve fixed lead'],
- ['maya','My team cannot activate my laptop no offers','verify approve fixed']
+ ['maya','My team cannot activate Studio on my laptop no offers','verify approve fixed']
 ];
 onmessage=({data})=>{
   let resolved=0,leads=0,handoffs=0;
