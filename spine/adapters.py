@@ -2,6 +2,7 @@
 
 import httpx
 from psycopg.types.json import Jsonb
+from execution_contract import Outcome, reconcile, require_authorization
 
 TARGET = {
     "release": ("slots", 1),
@@ -47,7 +48,8 @@ def read(db, sid):
     ).fetchone()["data"]
 
 
-def change(db, sid, step, fault, rollback=None):
+def change(db, sid, step, fault, rollback=None, *, authorized=False):
+    require_authorization(identity=authorized, approval=authorized, release_valid=authorized)
     key = f"{sid}:{step}"
     before = read(db, sid)
     expected = (
@@ -64,17 +66,26 @@ def change(db, sid, step, fault, rollback=None):
         return db.execute(
             "SELECT * FROM idempotency_ledger WHERE op_key=%s", (key,)
         ).fetchone()
-    if fault not in ("false-success", "timeout"):
+    db.execute("UPDATE idempotency_ledger SET status='inflight' WHERE op_key=%s", (key,))
+    if fault not in ("false-success", "timeout", "unavailable"):
         db.execute(
             "UPDATE sandbox_accounts SET data=%s WHERE session_id=%s",
             (Jsonb(expected), sid),
         )
     actual = read(db, sid)
-    status = (
-        "verified"
-        if actual == expected
-        else ("uncertain" if fault == "timeout" else "mismatch")
-    )
+    # The local provider is in the SAME PostgreSQL transaction. This proves
+    # local consistency, not independent external acknowledgement loss.
+    # Here a scripted pre-commit timeout is definitively absent.
+    outcome = reconcile(expected=expected, observed=actual,
+                        receipt_valid=fault not in ("timeout", "unavailable"),
+                        fresh=fault != "unavailable",
+                        final_absence=fault == "timeout")
+    status = {Outcome.VERIFIED: "verified", Outcome.NOT_APPLIED: "uncertain",
+              Outcome.MISMATCH: "mismatch", Outcome.UNKNOWN: "unknown"}[outcome]
+    db.execute("UPDATE idempotency_ledger SET provider_evidence=%s WHERE op_key=%s",
+               (Jsonb({"source": "local_transaction", "outcome": outcome.value,
+                       "fresh": fault != "unavailable",
+                       "acknowledgement": "lost" if fault == "lost-ack" else "simulated"}), key))
     return db.execute(
         "UPDATE idempotency_ledger SET status=%s,actual=%s WHERE op_key=%s RETURNING *",
         (status, Jsonb(actual), key),

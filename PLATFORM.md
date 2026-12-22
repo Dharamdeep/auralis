@@ -91,3 +91,6 @@ Run python -m spine.load only against a disposable sandbox on port 8108. It crea
 
 ## Bounded-pilot assurance
 See [ASSURANCE.md](ASSURANCE.md) for the independent provider-commit / lost-acknowledgement recovery lab, handoff acceptance and escalation, revocable commercial consent, and Genesis candidate-review controls. The [interactive assurance lab](https://dharamdeep.github.io/auralis/assurance.html) is a synthetic walkthrough; the local Python engine persists separate provider and case databases. Production integrations and staffed operational validation remain pilot gates.
+
+## Four-plane architecture and leadership walkthrough
+See [CONTROL_PLANE.md](CONTROL_PLANE.md) for the revised architecture, shared execution contract, review-only Genesis gate, engineering backlog, gated pilot and explicit maturity limitations. [Leadership walkthrough](https://dharamdeep.github.io/auralis/leadership.html) is a browser simulation.

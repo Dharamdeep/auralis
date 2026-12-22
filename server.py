@@ -9,9 +9,11 @@ from spine.service import lifespan
 from spine.runtime import router
 from assistant_api import router as assistant_router
 from assurance_api import router as assurance_router
+from local_guard import local_only
 
 ROOT = Path(__file__).resolve().parent
 app = FastAPI(title="Auralis sandbox", lifespan=lifespan)
+app.middleware("http")(local_only)
 app.include_router(router)
 app.include_router(assistant_router)
 app.include_router(assurance_router)
@@ -31,6 +33,7 @@ async def automation():
 def asset_file(asset: str):
     if asset not in {
         "enterprise.html", "assurance.html", "assurance.js",
+        "leadership.html", "leadership.js", "leadership.css",
         "scale.html",
         "site.css", "support.html",
         "scale.js",

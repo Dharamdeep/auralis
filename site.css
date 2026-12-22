@@ -4,3 +4,5 @@ nav.sitebar a:first-child{letter-spacing:-1.8px;font:bold 32px/1 Arial;margin-ri
 nav.sitebar a:hover{text-decoration:underline;text-decoration-color:#f4ad00;text-underline-offset:6px}
 @media(max-width:760px){nav.sitebar{gap:8px 18px;font-size:14px;padding:12px 0}nav.sitebar a:first-child{margin-right:65%}}
 @media(max-width:445px){nav.sitebar{display:grid;grid-template-columns:1fr 1fr}nav.sitebar a:first-child{grid-column:1/-1;width:max-content;margin:0}}
+
+.maturity-note{width:min(1150px,90%);margin:0 auto 10px;padding:7px 12px;border-left:3px solid #ffb500;background:#fff8e5;color:#34414a;font:600 12px/1.45 Arial,sans-serif}.maturity-note a{color:#164761}

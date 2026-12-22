@@ -11,6 +11,7 @@ from psycopg.types.json import Jsonb
 from .adapters import change, read
 from .catalog import verified
 from .commercial import account_lock, evaluate, suppressed
+from execution_contract import require_authorization, Outcome, may_compensate
 
 router = APIRouter()
 manifest, signature = verified()
@@ -34,7 +35,7 @@ class Turn(BaseModel):
     ] = "start"
     text: str = Field(default="", max_length=500)
     consent: bool = False
-    fault: Literal["none", "false-success", "timeout", "outage"] = "none"
+    fault: Literal["none", "false-success", "timeout", "outage", "lost-ack", "unavailable"] = "none"
 
 
 def classify(text):
@@ -149,6 +150,7 @@ def turn(db, b):
     state["transcript"].append(b.action)
     if stage in ("identity", "approval", "confirmation") and b.action == "optout":
         state["hold"] = True
+        state["consent"] = False
         return advance(db, s, stage, "MARKETING_DISABLED")
     if stage in ("identity", "approval", "confirmation") and b.action in (
         "decline",
@@ -217,25 +219,28 @@ def execute(db, s, i):
     if not failed and i and read(db, sid) != st["attempts"][-1]["expected"]:
         failed = "mismatch"
     if not failed:
-        record = change(db, sid, plan[i], st["fault"] if i == len(plan) - 1 else "none")
+        require_authorization(identity=st.get("identity"), approval=st.get("approved"),
+                              release_valid=st["release"] == manifest["version"])
+        record = change(db, sid, plan[i], st["fault"] if i == len(plan) - 1 else "none", authorized=True)
         st["attempts"].append(
             {
                 k: record[k]
-                for k in ("step", "before_state", "expected", "actual", "status")
+                for k in ("step", "before_state", "expected", "actual", "status", "provider_evidence")
             }
         )
         if record["status"] != "verified":
             failed = record["status"]
     if failed:
         for attempt in reversed(st["attempts"][:]):
-            if attempt["status"] == "verified" and read(db, sid) == attempt["actual"]:
+            if (may_compensate({"mismatch": Outcome.MISMATCH, "uncertain": Outcome.NOT_APPLIED}.get(failed, Outcome.UNKNOWN))
+                and attempt["status"] == "verified" and read(db, sid) == attempt["actual"]):
                 undo = change(
-                    db, sid, "undo-" + attempt["step"], "none", attempt["before_state"]
+                    db, sid, "undo-" + attempt["step"], "none", attempt["before_state"], authorized=True
                 )
                 st["attempts"].append(
                     {k: undo[k] for k in ("step", "expected", "actual", "status")}
                 )
-        if failed in ("mismatch", "uncertain"):
+        if failed in ("mismatch", "uncertain", "unknown"):
             for key in (s["intent"], "*"):
                 recent = db.execute(
                     """SELECT status FROM idempotency_ledger l JOIN sessions USING(session_id)

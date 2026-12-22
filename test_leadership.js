@@ -1,0 +1,10 @@
+const assert=require("node:assert/strict");
+const {genesisDecision,walkthrough}=require("./leadership.js");
+const safe=["retrieve_sync_status","repair_sync","verify_sync_status"];
+assert.equal(walkthrough.length,5);
+assert.match(genesisDecision(["raw_code"],2,true,2),/^Blocked/);
+assert.match(genesisDecision(safe,1,true,2),/^Blocked/);
+assert.match(genesisDecision(safe,2,false,2),/^Blocked/);
+assert.match(genesisDecision(safe,2,true,1),/^Qualified/);
+assert.match(genesisDecision(safe,2,true,2),/not published/);
+console.log("Leadership gate tests passed");

@@ -23,3 +23,6 @@ The lab API is synthetic and unauthenticated; bind to localhost only. Real provi
 
 ## Leadership position
 Fund a bounded operator-controlled pilot; do not estimate staffing reductions or revenue from synthetic scenarios. Measure verified resolution rate, duplicate effects, time to safe resolution, acknowledged handoffs and escalations, independently reviewed automation reuse, and consent-policy violations against an agreed baseline.
+
+## Four-plane architecture and leadership walkthrough
+See [CONTROL_PLANE.md](CONTROL_PLANE.md) for the revised architecture, shared execution contract, review-only Genesis gate, engineering backlog, gated pilot and explicit maturity limitations. [Leadership walkthrough](https://dharamdeep.github.io/auralis/leadership.html) is a browser simulation.

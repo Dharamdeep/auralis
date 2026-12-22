@@ -44,3 +44,26 @@ def act(cid: str, action: str):
         return instance.snapshot(cid)
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
+
+from genesis_gate import GenesisGate, candidate_for
+from pydantic import BaseModel
+
+class CandidateRequest(BaseModel):
+    cases: list[str]
+
+@router.post("/genesis/qualify")
+def qualify_candidate(body: CandidateRequest):
+    try:
+        return GenesisGate(lab()).qualify(candidate_for(body.cases))
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+
+@router.post("/genesis/{digest}/review/{role}")
+def review_candidate(digest: str, role: str):
+    try:
+        reviewer = {"engineering": "eng-01", "risk": "risk-02"}.get(role)
+        if not reviewer:
+            raise ValueError("Unsupported reviewer role")
+        return GenesisGate(lab()).approve(digest, role, reviewer)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc

@@ -6,6 +6,7 @@ import time
 import uuid
 from contextlib import contextmanager
 from pathlib import Path
+from execution_contract import Outcome, require_authorization, reconcile, may_retry
 
 
 class LostAck(Exception):
@@ -106,8 +107,10 @@ class Lab:
             row = self.row(db, cid)
             if row["state"] not in ("reserved", "not_applied"):
                 raise ValueError("Dispatch blocked: reconcile first")
-            if row["approval"] != f"synthetic:{cid}:repair_sync":
-                raise ValueError("Approval mismatch")
+            try:
+                require_authorization(identity=True, approval=row["approval"] == f"synthetic:{cid}:repair_sync", release_valid=True)
+            except PermissionError as exc:
+                raise ValueError(str(exc)) from exc
             scenario = row["scenario"] if row["attempts"] == 0 else "normal"
             db.execute("UPDATE cases SET state='inflight', attempts=attempts+1 WHERE id=?", (cid,))
             self.log(db, cid, "DISPATCH", "Stable operation key: " + cid)
@@ -145,11 +148,15 @@ class Lab:
                 if row["scenario"] != "no_apply" or row["state"] != "unknown":
                     self._handoff(db, cid, "No authoritative completion evidence")
                     return
+                outcome = reconcile(expected=1, observed=0, fresh=True, final_absence=True)
+                if not may_retry(outcome):
+                    raise RuntimeError("Unsafe retry decision")
                 db.execute("UPDATE cases SET state='not_applied' WHERE id=?", (cid,))
                 self.log(db, cid, "ABSENCE_VERIFIED", "Synthetic provider confirms no commit; same key may retry")
             elif (receipt["op"] == cid and receipt["account"] == cid
                   and receipt["action"] == "repair_sync"
-                  and receipt["after_value"] == receipt["before_value"] + 1):
+                  and reconcile(expected=receipt["before_value"] + 1, observed=receipt["after_value"],
+                                receipt_valid=True, fresh=True) == Outcome.VERIFIED):
                 db.execute("UPDATE cases SET state='verified',evidence=? WHERE id=?",
                            (json.dumps(receipt), cid))
                 self.log(db, cid, "VERIFIED", "Provider receipt independently reconciled")

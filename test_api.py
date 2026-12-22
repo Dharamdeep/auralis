@@ -15,7 +15,7 @@ class Sessions(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.pg = pgserver.get_server(cls.tmp.name)
         cls.env = patch.dict(
-            os.environ, AURALIS_DSN=cls.pg.get_uri(), AURALIS_TEMPORAL="0"
+            os.environ, AURALIS_DSN=cls.pg.get_uri(), AURALIS_TEMPORAL="0", AURALIS_TEST_CLIENT="1"
         )
         cls.env.start()
         cls.client = TestClient(server.app).__enter__()
@@ -79,6 +79,20 @@ class Sessions(unittest.TestCase):
                 ).status_code,
                 409,
             )
+
+    def test_uncertain_provider_blocks_compensation(self):
+        s = self.repair(fault="unavailable")
+        self.assertEqual(s["stage"], "handoff")
+        attempts = s["state"]["attempts"]
+        self.assertEqual(attempts[-1]["status"], "unknown")
+        self.assertEqual(attempts[-1]["provider_evidence"]["outcome"], "unknown")
+        self.assertFalse(any(a["step"].startswith("undo-") for a in attempts))
+
+    def test_local_lost_ack_receipt(self):
+        s = self.repair(fault="lost-ack")
+        self.assertEqual(s["stage"], "confirmation")
+        self.assertEqual(s["state"]["attempts"][-1]["provider_evidence"]["acknowledgement"], "lost")
+        self.assertEqual(s["state"]["attempts"][-1]["status"], "verified")
 
     def test_offer(self):
         s = self.repair()

@@ -48,7 +48,7 @@ function act(c, action) {
 function commercial(c){return c&&c.state==="verified"&&c.confirmed&&c.consent?"eligible for evaluation only":"suppressed";}
 function genesis(c){return c&&c.qa&&c.risk?"reviewed candidate · not published":"not released";}
 if(typeof module!=="undefined")module.exports={createCase,allowed,act,commercial,genesis};
-if(typeof document!=="undefined"){
+if(typeof document!=="undefined" && document.getElementById("scenario")){
   let c=null;
   const el=id=>document.getElementById(id);
   const names={reserved:"Reserved",unknown:"Unknown",inflight:"In flight",verified:"Verified",not_applied:"Not applied",handoff:"Handoff"};

@@ -30,3 +30,5 @@ CREATE TABLE IF NOT EXISTS defects(intent text, reason text, occurrences int DEF
  status text DEFAULT 'observing', PRIMARY KEY(intent,reason));
 CREATE TABLE IF NOT EXISTS knowledge(id text PRIMARY KEY, article text, embedding vector(384));
 CREATE TABLE IF NOT EXISTS sandbox_accounts(session_id uuid PRIMARY KEY REFERENCES sessions, data jsonb);
+
+ALTER TABLE idempotency_ledger ADD COLUMN IF NOT EXISTS provider_evidence jsonb;
