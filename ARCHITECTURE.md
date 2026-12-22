@@ -107,3 +107,6 @@ Choose Device activation and Service reports false success. The adapter accepts 
 6. Monitor queue delay, transaction failures, repeat contacts, specialist minutes, satisfaction and incremental gross profit against a control group. Sample escalations for review, test candidate workflows and require approval before rollout. No autonomous learning or production scaling has been demonstrated.
 
 Start with read-only inquiries in shadow mode. Pilot reversible changes with a small cohort, a rollback switch and immediate specialist transfer. Model staffing from measured durable resolution and peak shift requirements. The calculator and six fixtures cannot validate staffing reductions.
+
+## Bounded-pilot assurance
+See [ASSURANCE.md](ASSURANCE.md) for the independent provider-commit / lost-acknowledgement recovery lab, handoff acceptance and escalation, revocable commercial consent, and Genesis candidate-review controls. The [interactive assurance lab](https://dharamdeep.github.io/auralis/assurance.html) is a synthetic walkthrough; the local Python engine persists separate provider and case databases. Production integrations and staffed operational validation remain pilot gates.

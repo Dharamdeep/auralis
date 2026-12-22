@@ -94,3 +94,6 @@ Use **Run six cases** to inspect the traces from six independent in-browser fixt
 ## License
 
 Original code and documentation are MIT licensed. Embedded photos are separate third-party works under the [Pexels license](https://www.pexels.com/license/) (8867263 and 7709141) and [Unsplash license](https://unsplash.com/license) (1553877522-43269d4ea984).
+
+## Bounded-pilot assurance
+See [ASSURANCE.md](ASSURANCE.md) for the independent provider-commit / lost-acknowledgement recovery lab, handoff acceptance and escalation, revocable commercial consent, and Genesis candidate-review controls. The [interactive assurance lab](https://dharamdeep.github.io/auralis/assurance.html) is a synthetic walkthrough; the local Python engine persists separate provider and case databases. Production integrations and staffed operational validation remain pilot gates.

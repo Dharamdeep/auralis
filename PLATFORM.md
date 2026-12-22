@@ -88,3 +88,6 @@ Run python -m spine.load only against a disposable sandbox on port 8108. It crea
 - First month. Replay redacted historical requests, verify classification and permissions against human labels, and measure repeat contacts.
 - Second month. Pilot reversible operations with authenticated approvals, signed release custody, redaction, independent monitoring and tested emergency stops. Compare verified outcomes and specialist minutes.
 - Third month. Test provider timeouts, worker restarts, simultaneous media streams and peak queues. Validate satisfaction and incremental sales with a holdout. Expand only when reliability and staffing evidence justify it.
+
+## Bounded-pilot assurance
+See [ASSURANCE.md](ASSURANCE.md) for the independent provider-commit / lost-acknowledgement recovery lab, handoff acceptance and escalation, revocable commercial consent, and Genesis candidate-review controls. The [interactive assurance lab](https://dharamdeep.github.io/auralis/assurance.html) is a synthetic walkthrough; the local Python engine persists separate provider and case databases. Production integrations and staffed operational validation remain pilot gates.

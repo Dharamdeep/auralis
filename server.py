@@ -8,11 +8,13 @@ from fastapi.responses import FileResponse
 from spine.service import lifespan
 from spine.runtime import router
 from assistant_api import router as assistant_router
+from assurance_api import router as assurance_router
 
 ROOT = Path(__file__).resolve().parent
 app = FastAPI(title="Auralis sandbox", lifespan=lifespan)
 app.include_router(router)
 app.include_router(assistant_router)
+app.include_router(assurance_router)
 
 
 @app.get("/")
@@ -28,7 +30,7 @@ async def automation():
 @app.get("/{asset}")
 def asset_file(asset: str):
     if asset not in {
-        "enterprise.html",
+        "enterprise.html", "assurance.html", "assurance.js",
         "scale.html",
         "site.css", "support.html",
         "scale.js",
