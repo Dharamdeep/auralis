@@ -22,3 +22,11 @@ for(const expected of ["unsafe","negative","passing","engineering","risk"]){asse
 assert(genesisView(g).done);assert.match(genesisView(g).status,/not published/);
 assert.equal(g.reviews.size,2);
 console.log("Guided decision journey tests passed");
+
+const {stories,runStory}=require("./leadership.js");
+assert.equal(stories.length,5);
+for(let i=0;i<5;i++){const r=runStory(i);assert(r.view.done);if(i<4){assert.equal(r.case.effects,1);assert.equal(r.case.attempts,1);}}
+assert.deepEqual(runStory(3).consentStates,["suppressed","eligible for evaluation only","suppressed"]);
+assert.equal(runStory(2).case.state,"handoff");assert(runStory(2).case.owner);assert(!runStory(2).case.confirmed);
+assert.equal(runStory(4).genesis.reviews.size,2);assert.match(runStory(4).view.status,/not published/);
+console.log("One-click story tests passed");

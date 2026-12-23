@@ -67,27 +67,60 @@ function caseView(c,index){
  const metrics=index===3?[["Customer resolution",confirmed?"Confirmed":"Pending"],["Offer evaluation",commercialState]]:index===2?[["Actual changes",c.effects],["Human ownership",c.owner?"Accepted":c.queue?"Queued":"Not needed yet"]]:[["Actual changes",c.effects],["Execution attempts",c.attempts]];
  return {status,detail,label,action,done,track,metrics};
 }
-if(typeof module!=="undefined")module.exports={genesisDecision,walkthrough,createGenesis,advanceGenesis,genesisView,caseView};
-if(typeof document!=="undefined"){
- const $=id=>document.getElementById(id);let index=0,c,gen;const completed=new Set();
- function button(target,label,fn,className=""){const b=document.createElement("button");b.textContent=label;b.className=className;b.onclick=()=>{fn();render();};$(target).append(b);}
- function log(entries){$("timeline").replaceChildren();for(const [e,d] of entries){const li=document.createElement("li"),b=document.createElement("b");b.textContent=e+": ";li.append(b,document.createTextNode(d));$("timeline").append(li);}}
- function metric(label,value){const div=document.createElement("div"),small=document.createElement("small"),strong=document.createElement("strong");small.textContent=label;strong.textContent=value;div.append(small,strong);$("metrics").append(div);}
- function select(i,reset=false){index=i;if(reset)completed.delete(i);c=walkthrough[i].scenario?createCase(walkthrough[i].scenario):null;gen=createGenesis();document.querySelector(".evidence").open=false;render();}
- function render(){
-  const item=walkthrough[index],v=c?caseView(c,index):genesisView(gen);
-  if(v.done)completed.add(index);
-  for(const [id,value] of Object.entries({"step-label":"Decision "+(index+1)+" of 5","step-title":item.title,"step-explain":item.description,"case-tag":item.tag,"customer-quote":item.quote,"result":v.status,"decision-detail":v.detail,"impact-title":item.impact,"impact-detail":item.benefit}))$(id).textContent=value;
-  for(const id of ["actions","extra-actions","metrics","steps","journey-track"])$(id).replaceChildren();
-  walkthrough.forEach((s,i)=>{const b=document.createElement("button"),num=document.createElement("span"),name=document.createElement("span");num.className="step-num";num.textContent="0"+(i+1);name.className="step-name";name.textContent=s.name;b.append(num,name);b.className=i===index?"active":"";b.setAttribute("aria-pressed",String(i===index));if(completed.has(i)){const mark=document.createElement("span");mark.className="complete";mark.textContent="✓";mark.setAttribute("aria-label","Completed");b.append(mark);}b.onclick=()=>{if(i!==index)select(i);};$("steps").append(b);});
-  for(const [i,[title,state]] of v.track.entries()){const n=document.createElement("div"),mark=document.createElement("span"),name=document.createElement("span");n.className="track-node";n.dataset.state=state;mark.className="mark";mark.textContent=state==="done"?"✓":state==="stop"?"!":String(i+1);mark.setAttribute("aria-label",state);name.className="node-title";name.textContent=title;n.append(mark,name);$("journey-track").append(n);}
-  v.metrics.forEach(m=>metric(...m));
-  if(v.action)button("actions",v.label,()=>{if(c){if(!allowed(c,v.action))return;act(c,v.action);}else advanceGenesis(gen,v.action);},"primary");
-  if(c&&index===2&&allowed(c,"escalate"))button("extra-actions","Simulate missed specialist SLA",()=>act(c,"escalate"));
-  if(!c&&v.done){const a=document.createElement("a");a.href="genesis.html#demo";a.className="link primary";a.textContent="Open Automation Genesis workshop →";$("actions").append(a);}
-  log(c?c.events:gen.events);
-  $("next").textContent=index===4?"Restart walkthrough":"Next scenario →";
+
+/* One-click illustrative scenarios use the same guarded case transitions as the detailed lab. */
+const stories=[
+ {name:"Fix an issue",title:"The customer cannot see their latest files",context:"A known workspace-sync issue. A tested automation already exists in the repository.",button:"Show how Auralis fixes it",sequence:["dispatch","confirm"],steps:["Find the existing approved automation and check permission.","Run the fix once and check that the files are syncing again.","Ask the customer to confirm the problem is solved."],outcome:"Problem solved",value:"No engineer has to repeat the same routine fix."},
+ {name:"Handle a timeout",title:"The same fix times out",context:"The enterprise system applied the fix, but Auralis never received its response.",button:"Show how Auralis recovers",sequence:["dispatch","reconcile","confirm"],steps:["The fix runs, but its response is lost. Auralis does not retry.","Check the enterprise system directly to see if the fix actually happened.","The fix is verified and the customer confirms. No second change is needed."],outcome:"Recovered without a duplicate fix",value:"Avoid unnecessary or duplicate changes when systems fail."},
+ {name:"Get human help",title:"The system says success, but the evidence disagrees",context:"Auralis cannot reliably confirm that the customer's workspace is fixed.",button:"Show how Auralis handles uncertainty",sequence:["dispatch","reconcile","ack"],steps:["Run the approved fix and check the outcome independently.","Stop when the evidence is conflicting. Do not retry or close the ticket.","Send the case and action history to a specialist who accepts ownership."],outcome:"Specialist takes over · issue still open",value:"Never tell a customer their problem is fixed when the evidence is uncertain."},
+ {name:"Respect consent",title:"The customer also asks about adding more colleagues",context:"The support issue must be resolved first. Commercial activity needs separate customer permission.",button:"Show when a lead is allowed",sequence:["dispatch","confirm","grant","revoke"],steps:["Fix and verify the problem first. The commercial opportunity is still blocked.","The customer gives permission: the opportunity becomes eligible for evaluation only.","The customer withdraws permission: the opportunity is blocked again."],outcome:"Customer remains in control",value:"Identify opportunities without unsolicited selling. No sale or callback is made."},
+ {name:"Learn · Genesis",title:"A new type of issue has no existing automation",context:"A specialist solves a new recovery issue; two simulated, verified examples give Genesis evidence for a reusable workflow.",button:"Show how Genesis learns",sequence:["unsafe","negative","passing","engineering","risk"],steps:["Capture the proven steps from multiple verified cases and draft a reusable workflow.","Reject arbitrary code and any failed safety test. Only a structured workflow passing tests qualifies.","Engineering and risk independently review the candidate. Publication still needs signed release and canary checks."],outcome:"Reviewed automation candidate · not published",value:"A fix can become a reusable automation after it passes the safety and release gates."}
+];
+function runStory(i){
+ const s=stories[i],c=i===4?null:createCaseForStory(walkthrough[i].scenario),g=i===4?createGenesis():null,consentStates=[];
+ for(const a of s.sequence){
+  if(c){if(!allowedForStory(c,a))throw Error("Blocked demo action: "+a);actForStory(c,a);if(i===3&&["confirm","grant","revoke"].includes(a))consentStates.push(commercialForStory(c));}
+  else advanceGenesis(g,a);
  }
- $("next").onclick=()=>{if(index===4){completed.clear();select(0);}else select(index+1);};
- $("reset").onclick=()=>select(index,true);select(0);
+ const v=c?caseView(c,i):genesisView(g);
+ if(!v.done)throw Error("Demo did not reach expected terminal state");
+ return {case:c,genesis:g,view:v,events:c?c.events:g.events,consentStates};
+}
+// Browser loads assurance.js first; Node tests import the same functions directly.
+const assuranceApi=typeof module!=="undefined"?require("./assurance.js"):{createCase,allowed,act,commercial};
+const {createCase:createCaseForStory,allowed:allowedForStory,act:actForStory,commercial:commercialForStory}=assuranceApi;
+if(typeof module!=="undefined")module.exports={genesisDecision,walkthrough,createGenesis,advanceGenesis,genesisView,caseView,stories,runStory};
+if(typeof document!=="undefined"){
+ const $=id=>document.getElementById(id);let index=0,run=null;
+ function render(){
+  const s=stories[index];
+  $("step-label").textContent="Scenario "+(index+1)+" of "+stories.length;
+  $("step-title").textContent=s.title;
+  $("step-explain").textContent=s.context;
+  $("steps").replaceChildren();
+  stories.forEach((story,i)=>{
+   const b=document.createElement("button");b.textContent=story.name;b.className=i===index?"active":"";
+   b.setAttribute("aria-pressed",String(i===index));b.onclick=()=>select(i);$("steps").append(b);
+  });
+  $("run-story").textContent=run?"Replay this example":s.button;
+  $("run-story").className=run?"secondary":"primary";
+  $("story-result").hidden=!run;
+  $("ready-note").hidden=!!run;
+  $("story-steps").replaceChildren();$("timeline").replaceChildren();
+  $("result").textContent=run?s.outcome:"";
+  $("impact-detail").textContent=run?s.value:"";
+  $("workshop-link").hidden=index!==4||!run;
+  if(run){
+   for(const step of s.steps){const li=document.createElement("li");li.textContent=step;$("story-steps").append(li);}
+   if(index===1){const li=document.createElement("li");li.textContent="Proof: "+run.case.effects+" actual change · "+run.case.attempts+" execution attempt.";$("story-steps").append(li);}
+   for(const [event,detail] of run.events){const li=document.createElement("li"),b=document.createElement("b");b.textContent=event+": ";li.append(b,document.createTextNode(detail));$("timeline").append(li);}
+  }
+  $("next").hidden=!run;
+  $("next").textContent=index===4?"Start again ↻":"Next: "+stories[index+1].name+" →";
+  $("evidence-box").hidden=!run;
+ }
+ function select(i){index=i;run=null;$("evidence-box").open=false;render();}
+ $("run-story").onclick=()=>{run=runStory(index);render();};
+ $("next").onclick=()=>select((index+1)%stories.length);
+ select(0);
 }
