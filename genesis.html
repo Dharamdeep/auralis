@@ -52,7 +52,7 @@ button:disabled{opacity:.55;cursor:default}
 details{margin-top:16px}summary{cursor:pointer;font-weight:bold}details p{font-size:16px}.dark summary{color:#ffca49}#saved{margin-top:18px}#demo{scroll-margin-top:10px}[hidden]{display:none!important} 
 #demo{padding:32px 0}.quiet{background:#f0f0ed!important;color:#333;padding:9px 13px;font-size:14px}
 #demo .split{gap:20px}#demo .panel{padding:22px}
-#demo #actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+#issueSelector{margin:14px 0!important;font-weight:bold}#issueSelector select{display:block;margin-top:6px}#demo #actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
 #demo #actions button{margin:0;border:1px solid transparent}
 #demo #actions button:not(:first-child){background:white;border-color:#b7b7b7}
 #demo #conversation:empty{display:none}#conversation p{padding:10px 12px;background:#f4f4f1;margin:6px 0;font-size:15px}
@@ -87,11 +87,11 @@ details{margin-top:16px}summary{cursor:pointer;font-weight:bold}details p{font-s
 </div><div id="insight" aria-live="polite">Select a step to see how Auralis handles it for each customer.</div></div></div></header>
 <main><section id="demo"><div class="wrap">
 <div class="row"><h2>Customer resolution demo</h2><button class="quiet" data-event="reset">Start over ↺</button></div>
-<p>Choose a channel and send the prepared request. Switching channels starts a new sample but keeps published automations and saved leads.</p>
+<p>Choose a channel and send the prepared request. Switching channels or issues starts a new sample. Published automations and leads stay until you refresh.</p>
 <div class="split"><div class="panel">
 <b>Choose a channel</b>
 <div id="tabs"><button>Voice</button><button>Chat</button><button>Web</button><button>Email</button></div>
-<fieldset id="intake"><label>Example request<select id="pick"></select></label>
+<label id="issueSelector">Select an issue<select id="pick"></select></label><fieldset id="intake">
 <div id="voice"><button id="sample" class="quiet">▶ Play sample call</button><details id="voiceOptions"><summary>Voice options</summary><button id="mic">Use microphone</button><button id="stop" disabled>Stop &amp; transcribe</button>
 <p id="privacy">Browser recognition may send audio to your browser provider. Use fictional details only.</p>
 <label><input type="checkbox" id="speak"> Speak agent replies</label></details></div>
@@ -107,7 +107,7 @@ details{margin-top:16px}summary{cursor:pointer;font-weight:bold}details p{font-s
 <button id="askAI" hidden>Analyse with local Qwen</button>
 <p style="font-size:14px">Advisory only. Rules control repairs and callbacks. <a style="color:#ffbf24" href="enterprise.html#qwen">How it works →</a></p></details><details><summary>Technical evidence and case history</summary><p id="caseTitle"></p><pre id="trace"></pre><button id="exportCase">Download case evidence</button><h3>Case history</h3><div id="history"></div><small>PREVENTION REVIEW</small><p id="prevent"></p></details></div></div>
 <details class="panel" id="saved"><summary>Saved callback requests</summary>
-<p>Repeat requests for the same customer and offer share one open lead. Opted-in leads stay in this browser across reloads and lab resets. Case history and workshop releases last until reload or reset. No real messages or calls are sent.</p>
+<p>Repeat requests for the same customer and offer share one open lead. Demo leads stay within the current page session and disappear when you refresh. Case history and workshop releases last until reload or reset. No real messages or calls are sent.</p>
 <div id="leads"></div><button id="exportLeads">Download leads</button><button id="clearLeads">Clear saved leads</button></details></div></section>
 <section class="pale" id="design"><div class="wrap"><h2>How Auralis solves problems</h2>
 <p>The agent verifies identity and chooses a repair path. It checks the result with the customer and sends unresolved issues to a specialist. Prevention draws on outcomes from every path.</p>
@@ -119,7 +119,7 @@ details{margin-top:16px}summary{cursor:pointer;font-weight:bold}details p{font-s
 <details><summary>View existing automations in the repository</summary><p>The demo starts with three approved examples from fictional case history and one combined workflow. Each entry lists its approved operations and the account fields checked after execution. Watch for a new entry after publishing the sync repair.</p><div id="catalog"></div>
 <a href="architecture.html">Inspect a repair step by step →</a></details><details><summary>What happens if the fix fails?</summary><p>Auralis stops the repair and passes the case to a specialist. The customer gets help without a sales pitch.</p><a href="resilience.html">Test a failed repair →</a></details></div></section></main>
 <footer class="dark"><div class="wrap row"><a href="resilience.html">Test a failed repair</a><a href="support.html">More practice cases</a><a href="architecture.html">Technical walkthrough</a><a href="https://github.com/Dharamdeep/auralis">Source code ↗</a></div></footer>
-<script src="engine.js?v=studio1"></script><script src="catalog.js"></script><script src="genesis.js?v=studio1"></script><script src="desk.js?v=clear-demo2"></script><script>
+<script src="engine.js?v=studio1"></script><script src="catalog.js"></script><script src="genesis.js?v=studio1"></script><script src="desk.js?v=clear-demo3"></script><script>
 const steps=document.querySelectorAll('[data-note]');
 steps.forEach(step=>{
   step.setAttribute('aria-pressed','false');

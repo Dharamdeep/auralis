@@ -3,22 +3,10 @@
   let lab=createLab(),channel='Voice',busy=false,local=false,stopCapture,mode='Typed';
   const $=id=>document.getElementById(id);
   const note=text=>$('notice').textContent=text;
-  const storageKey='auralis.sales.v1';
+  // Demo-only leads live in memory. Refresh always starts with an empty register.
   let leads=[];
-  try{leads=JSON.parse(localStorage.getItem(storageKey)||'[]');if(!Array.isArray(leads))leads=[]}catch{}
-  const save=()=>{
-    try{localStorage.setItem(storageKey,JSON.stringify(leads))}
-    catch{note('Storage unavailable. Export the register before leaving.')}
-  };
-  // Fold legacy repeated open callbacks without losing their original case evidence.
+  try{localStorage.removeItem('auralis.sales.v1')}catch{}
   const match=(a,b)=>a.status==='Open'&&b.status==='Open'&&a.customer===b.customer&&a.reason===b.reason;
-  const unique=[];
-  for(const lead of leads){
-    const existing=unique.find(item=>match(item,lead));
-    if(existing)(existing.previousRequests??=[]).push(lead);
-    else unique.push(lead);
-  }
-  leads=unique;
   function download(name,value){
     const link=document.createElement('a');
     link.href=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));
@@ -33,15 +21,16 @@
         lead.owner+' · '+lead.status+' · due '+new Date(lead.due).toLocaleString()].join('\n');
       if(lead.status==='Open')for(const outcome of ['Won','Lost']){
         const b=document.createElement('button');b.textContent='Mark '+outcome.toLowerCase();
-        b.onclick=()=>{lead.status=outcome;lead.closed=Date.now();save();register()};
+        b.onclick=()=>{lead.status=outcome;lead.closed=Date.now();register()};
         row.append(b);
       }
       $('leads').append(row);
     }
     $('exportLeads').disabled=$('clearLeads').disabled=!leads.length;
+    $('saved').hidden=!leads.length;
   }
   $('exportLeads').onclick=()=>download('auralis-leads',leads);
-  $('clearLeads').onclick=()=>{if(confirm('Remove all demo leads saved in this browser?')){leads=[];save();register()}};
+  $('clearLeads').onclick=()=>{if(confirm('Remove all demo leads from this session?')){leads=[];register()}};
   $('exportCase').onclick=()=>{
     const {ticket,history,phase}=lab.view;
     const row=history.at(-1);
@@ -140,6 +129,7 @@
     if(t?.stage==='ask')$('follow').open=true;
     else if(free)$('follow').open=false;
     $('intake').hidden=!free;
+    $('pick').disabled=busy;
     $('exportCase').disabled=!t;
     $('intent').textContent=t?'Request · '+({activation:'Activate Studio',move:'Move to another device',sync:'Sync a workspace',billing:'Check a payment',storage:'Free up storage',invoice:'Find an invoice',plan:'Check a plan'})[t.intent]:'Waiting for your message';
     if(t&&!['activation','move','sync','billing','storage','invoice','plan'].includes(t.intent))$('intent').textContent=t.stage==='closed'?'A specialist will help':'More information needed';
@@ -248,9 +238,10 @@
         row.lead.id=existing.id;
         row.reused=true;
       }else leads.unshift({...row.lead});
-      save();register();
+      register();
     }
     draw();
+    if(t.stage==='closed'&&!t.resolved)$('pick').scrollIntoView({block:'nearest'});
     if(channel==='Voice'&&$('speak').checked&&window.speechSynthesis){
       speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t.chat.at(-1)[1]));
     }

@@ -26,7 +26,7 @@ Open [the local demo](http://127.0.0.1:8108/genesis.html#demo). Send the Studio 
 
 - GitHub Pages plays a prepared transcript for the recorded sample. Use microphone for actual dictation in a compatible browser. Browser speech recognition may use an external service. Use fictional data only. Agent speech is optional.
 - Chat, web forms and email subject/body all use the same workflow. These simulate channel intake. No telephony, live mailbox or external CRM is connected.
-- The page saves normalized demo leads in localStorage for this browser and origin. Mark leads won or lost, export JSON or clear the register. Reloading clears current cases and approvals. Case evidence includes decisions and normalized records. Audio and raw transcripts are excluded from the register and downloads.
+- The page keeps normalized demo leads in memory for the current page session. Mark leads won or lost, export JSON or clear the register. Reloading clears leads, current cases and approvals. Case evidence includes decisions and normalized records. Audio and raw transcripts are excluded from the register and downloads.
 - Select the workspace sync example to test the guided repair, replay, rejection, two simulated approvals and release. Repeat it in the same tab. Two confirmed cases of one type in the latest five flag a prevention review.
 
 ### Run speech recognition locally
