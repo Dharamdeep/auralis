@@ -1,6 +1,6 @@
 "use strict";
 const walkthrough = [
-  {label:"01 Resolve",title:"An approved repair succeeds",scenario:"normal",description:"Customer cannot synchronize. We authorize the known repair, verify provider evidence and obtain customer confirmation."},
+  {label:"01 Resolve",title:"An existing automation resolves the issue",scenario:"normal",description:"Customer cannot synchronize. We authorize the known repair, verify provider evidence and obtain customer confirmation."},
   {label:"02 Recover",title:"The repair succeeded — the response was lost",scenario:"lost_ack",description:"The provider committed one write, but Auralis did not receive the response. Reconcile before any retry."},
   {label:"03 Escalate",title:"The evidence disagrees",scenario:"conflict",description:"A success claim conflicts with the expected provider result. Stop automatic changes and route to a named specialist."},
   {label:"04 Respect consent",title:"Resolution comes before commercial activity",scenario:"normal",description:"An offer remains suppressed until the repair has been independently verified, confirmed and specific consent granted."},
@@ -25,12 +25,14 @@ if(typeof document!=="undefined"){
   $("actions").replaceChildren();$("metrics").replaceChildren();$("steps").replaceChildren();
   walkthrough.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s.label;b.className=i===index?"active":"";b.setAttribute("aria-pressed",String(i===index));b.onclick=()=>select(i);$("steps").append(b);});
   if(c){
-   for(const [label,a] of [["Dispatch approved repair","dispatch"],["Reconcile outcome","reconcile"],["Customer confirms","confirm"],["Specialist accepts","ack"],["Escalate SLA","escalate"],["On-call accepts","fallback-ack"],["Grant consent","grant"],["Revoke consent","revoke"]]){
+   for(const [label,a] of [["Run existing automation","dispatch"],["Reconcile outcome","reconcile"],["Customer confirms","confirm"],["Specialist accepts","ack"],["Escalate SLA","escalate"],["On-call accepts","fallback-ack"],["Grant consent","grant"],["Revoke consent","revoke"]]){
     if(index===4||((a==="grant"||a==="revoke")&&index!==3)||(["ack","escalate","fallback-ack"].includes(a)&&index!==2))continue;
-    button(label,()=>act(c,a),!allowed(c,a));
+    if(!allowed(c,a))continue;
+    if(index===3&&["grant","revoke"].includes(a)&&!c.confirmed)continue;
+    button(label,()=>act(c,a));
    }
    metric("Case state",c.state.replace("_"," "));metric("Provider writes",c.effects);metric("Commercial",commercial(c));log(c.events);
-   $("result").textContent=c.state==="unknown"?"No blind retry: independent outcome is still unknown.":c.state==="handoff"?(c.owner?"Specialist accepted the case.":"Waiting for a named specialist."):(c.state==="verified"?"Evidence verified; no duplicate write.":"Awaiting approved action.");
+   $("result").textContent=c.state==="unknown"?"No blind retry: independent outcome is still unknown.":c.state==="handoff"?(c.owner?"Specialist accepted the case.":"Waiting for a named specialist."):(c.state==="verified"?"Evidence verified; no duplicate write.":"Awaiting permission to run the existing automation.");
   }else{
    const tools=["retrieve_sync_status","repair_sync","verify_sync_status"];
    function change(draft,pass){gen.tools=draft;gen.fixtures=pass;gen.tested=true;gen.reviews.clear();gen.events.push(["QUALIFICATION",genesisDecision(gen.tools,gen.evidence,gen.fixtures,0)]);}
@@ -46,3 +48,4 @@ if(typeof document!=="undefined"){
  }
  $("next").onclick=()=>select((index+1)%walkthrough.length);$("reset").onclick=()=>select(index);select(0);
 }
+

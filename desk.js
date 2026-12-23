@@ -49,7 +49,7 @@
       events:ticket.events,records:ticket.records,workshopPhase:phase,reviewEvents:lab.view.reviews,prevention:$('prevent').textContent});
   };
   const button=(event,label)=>'<button data-event="'+event+'">'+label+'</button>';
-  const controls={ask:[],auth:[['verify','Verify demo identity'],['fail','Fail verification']],approve:[['approve','Approve repair'],['reject','Decline']],check:[['fixed','Yes, resolved'],['retry','Still broken']],offer:[['lead','Request callback'],['reject','No thanks']],closed:[]};
+  const controls={ask:[],auth:[['verify','Verify identity'],['fail','Verification failed']],approve:[['approve','Run existing automation'],['reject','Decline action']],check:[['fixed','Yes, resolved'],['retry','Still broken']],offer:[['lead','Request callback'],['reject','No thanks']],closed:[]};
   // The assistant only renders text. It cannot send workflow events.
   const localAI=['localhost','127.0.0.1'].includes(location.hostname);
   const examples=[[{"message": "I cannot activate Studio on my laptop. Three more employees need access.", "confirmed_refresh": false}, {"model": "qwen2.5:0.5b", "summary": "Could not activate Studio on your laptop.", "buying_quote": "Three more employees need access."}], [{"message": "My team workspace has stopped syncing.", "confirmed_refresh": false}, {"model": "qwen2.5:0.5b", "summary": "Team workspace is not syncing.", "buying_quote": ""}], [{"message": "My team workspace has stopped syncing.", "confirmed_refresh": true}, {"model": "qwen2.5:0.5b", "summary": "Team workspace is not syncing.", "buying_quote": "", "draft_note": "Refresh the stale workspace index and verify the latest files are visible."}]];
@@ -97,12 +97,49 @@
       }
     };
   }
+  function decisionSteps(t,registry,row,phase){
+    const summary=$('decision'),list=$('decisionSteps');
+    list.replaceChildren();
+    const add=(title,detail,state='done')=>{
+      const li=document.createElement('li'),b=document.createElement('strong'),span=document.createElement('span');
+      li.dataset.state=state;b.textContent=title;span.textContent=detail;li.append(b,span);list.append(li);
+    };
+    if(!t){summary.textContent='Ready for a customer request';add('Understand the issue','Send the example request to begin.','next');return;}
+    const events=t.events.map(([,m])=>m);
+    const has=prefix=>events.some(m=>m.startsWith(prefix));
+    const lookup=t.op&&registry[t.op];
+    summary.textContent=t.resolved?'Resolution confirmed':t.stage==='closed'?'Handed to a specialist':lookup?'Existing automation found in repository':t.guided?'No existing automation — guided resolution':t.verified?'Read-only support':'Identity verification required';
+    add('Understand the customer request',t.intent==='unknown'?'Clarification needed':$('intent').textContent.replace('Request · ','').replace('Issue resolved','Request understood').replace('Sent to a specialist','Request assessed'));
+    add('Verify identity and authorization',t.verified?'Demo identity verified.':t.stage==='closed'?'No further action authorized.':'Awaiting identity verification.',t.verified?'done':t.stage==='closed'?'stop':'next');
+    if(lookup){
+      add('Find existing automation',lookup.title+' · '+lookup.source);
+      add('Execute authorized automation',t.executed?'Automation executed in the demo.':t.stage==='closed'?'Execution stopped.':'Awaiting permission to run.',t.executed?'done':t.stage==='closed'?'stop':'next');
+      if(t.executed){
+        const read=events.find(m=>m.startsWith(lookup.key+' · '));
+        add('Verify the result',has('Read-back failed')?'Read-back did not match; escalated.':(read||'Provider state checked.')+(has('Read-back failed')?'':' · Expected result verified.'),has('Read-back failed')?'stop':'done');
+      }
+    }else if(t.guided){
+      add('Search automation repository','No matching approved automation exists.');
+      add('Guide the customer','Refresh the stale workspace index; no automatic write.');
+    }else if(t.verified){
+      add('Read-only support','Retrieved information without a repair.');
+    }
+    if(t.stage==='check'||t.resolved)add('Confirm with customer',t.resolved?'Customer confirmed the issue is resolved.':'Waiting for customer confirmation.',t.resolved?'done':'next');
+    if(t.stage==='closed'&&!t.resolved)add('Escalate safely',t.records.at(-1)?.reason||'Sent to specialist; no sales follow-up.','stop');
+    if(t.resolved){
+      add('Lead intelligence',row?.lead?'Customer opted in; demo lead recorded.':t.stage==='offer'?'Relevant opportunity found; waiting for customer consent.':'No callback scheduled.',t.stage==='offer'?'next':'done');
+      if(t.guided)add('Automation Genesis',phase===6?'New automation published in this session.':phase>=2?'Candidate in testing and review.':'Verified guided fix ready to capture.',phase===6?'done':'next');
+    }
+  }
   function draw(){
     const {ticket:t,phase:n,registry,history,kind}=lab.view;
     const free=!t||t.stage==='closed',row=history.at(-1);
     renderAI(t,row);
     $('intake').disabled=!free;
     $('follow').hidden=free;
+    if(t?.stage==='ask')$('follow').open=true;
+    else if(free)$('follow').open=false;
+    $('intake').hidden=!free;
     $('exportCase').disabled=!t;
     $('intent').textContent=t?'Request · '+({activation:'Activate Studio',move:'Move to another device',sync:'Sync a workspace',billing:'Check a payment',storage:'Free up storage',invoice:'Find an invoice',plan:'Check a plan'})[t.intent]:'Waiting for your message';
     if(t&&!['activation','move','sync','billing','storage','invoice','plan'].includes(t.intent))$('intent').textContent=t.stage==='closed'?'A specialist will help':'More information needed';
@@ -120,17 +157,19 @@
       p.append(b,msg);$('conversation').append(p);
     }
     $('conversation').scrollTop=$('conversation').scrollHeight;
-    $('actions').innerHTML=free?button('open','Confirm & send '+(channel==='Voice'?'transcript':channel.toLowerCase()+' request')):controls[t.stage].map(pair=>button(...pair)).join('')+button('human','Request specialist');
+    $('actions').innerHTML=free?button('open',t?'Send another request':'Send '+(channel==='Voice'?'transcript':'request')):controls[t.stage].map(pair=>button(...pair)).join('');
+
     $('actions').querySelectorAll('button').forEach(b=>b.disabled=busy);
-    if(t&&['auth','approve','check'].includes(t.stage)&&!t.team&&!t.optout){
-      $('actions').insertAdjacentHTML('beforeend',button('expand','Add context · Three colleagues need access'));
-    }
+    $('otherActions').hidden=free;
+    $('otherActions').innerHTML=free?'':button('human','Request specialist')+(t&&!t.team&&!t.optout?button('expand','Add team access context'):'');
     $('signal').textContent=t&&row?.reused?'Already requested. Kept one open callback for this customer and offer.':t&&row?.lead?'Callback requested. See the saved lead below.':t?.stage==='closed'?'No sales follow-up.':!t?'Waiting for a conversation':t.hold||t.optout?'Sales follow-up suppressed':t.team?'Shared access · potential team plan':t.space?'Storage capacity · check usage after repair':'No sales signal yet';
+    decisionSteps(t,registry,row,n);
     $('trace').textContent=t?[row.channel+' · '+row.mode+' · confirmed',...t.events.map(([v,m])=>v+'  '+m),
       ...(row.lead?['Opt-in recorded · '+row.lead.owner+' · '+row.lead.id]:[])].join('\n'):'Waiting for a request';
+    $('pick').querySelector('[value=sync]').textContent=registry.sync?'Existing automation — Workspace sync':'New issue — Workspace sync';
     $('catalog').innerHTML=Object.entries(registry).map(([k,r])=>'<div>'+(r.source||'Approved combination')+'<br><b>'+r.title+'</b><br>'+r.steps.join(' → ')+' · verify '+r.key+(k==='move'?' + used':'')+'</div>').join('');
     const stages=['Choose workspace sync, verify identity and try the agent’s instructions. Confirm success to capture the solution.','Customer confirmed that refreshing the index worked. Capture the steps as a candidate for automation.','Guided solution captured. Replay on stale, healthy and blocked accounts.','Three checks passed. Only a stale index changed.','Engineering approved the repair. Security review is pending.','Both reviews passed. Release for future requests in this tab.','Version 1 released in this tab. Replay the issue and verify identity to see the automated repair.'];
-    $('factory').innerHTML='<p>'+stages[n]+'</p>'+(n&&n<6?button(['','capture','test','engineering','security','publish'][n],['','Capture guided fix','Test draft','Approve as engineering','Approve as security','Publish repair'][n]):'')+(n>=2&&n<=5?button('rejectDraft','Reject draft'):'');
+    $('factory').innerHTML='<p>'+stages[n]+'</p>'+(n&&n<6?button(['','capture','test','engineering','security','publish'][n],['','Create automation draft','Test automation','Engineering approval','Security approval','Publish automation'][n]):'')+(n>=2&&n<=5?'<details><summary>Other review action</summary>'+button('rejectDraft','Reject draft')+'</details>':'');
     if(n===6&&(free||t.stage==='offer')){
       $('factory').insertAdjacentHTML('beforeend',button('replay',free?'Replay same issue':'Skip callback & replay same issue'));
     }
@@ -141,9 +180,12 @@
     const [key,total,prior]=counts[0];
     $('prevent').textContent=total<2?'Repeat a request to flag a recurring issue.':key+' · '+total+' in the latest five confirmed cases, '+prior+' in the previous five (available samples). Service owner review — '+({sync:'inspect index invalidation after workspace changes.',move:'review device migration defaults.',release:'check whether retired devices retain seats.',cleanup:'review cache expiry.',reverse:'check duplicate payment retries.'})[key];
   }
-  $('pick').innerHTML=Object.entries(requests).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
+  const examplesByName={release:'Existing automation — Studio activation',sync:'New issue — Workspace sync',move:'Combined automations — Move device',cleanup:'Existing automation — Storage full',reverse:'Existing automation — Duplicate payment',human:'Specialist request',block:'Blocked request — Bypass verification'};
+  $('pick').innerHTML=['release','sync','move','cleanup','reverse','human','block'].map(k=>'<option value="'+k+'">'+examplesByName[k]+'</option>').join('');
   $('pick').value='release';
   function choose(next){
+    if(lab.view.ticket?.stage==='offer')submit('reject');
+    else if(lab.view.ticket&&lab.view.ticket.stage!=='closed')lab.abandon();
     lab.clearConversation();
     if(next!==channel)$('pick').value=next==='Chat'?'sync':'release';
     channel=next;mode='Typed';
@@ -151,6 +193,7 @@
     $('reply').value='';
     $('saved').open=false;
     $('trace').closest('details').open=false;
+    $('voiceOptions').open=false;
     $('workshop').open=false;
     for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.textContent===channel);
     $('voice').hidden=channel!=='Voice';
@@ -162,12 +205,6 @@
   }
   for(const b of $('tabs').children)b.onclick=()=>{
     if(b.textContent===channel)return;
-    const t=lab.view.ticket;
-    if(t&&t.stage!=='closed'){
-      if(t.stage==='offer')submit('reject');
-      else if(confirm('Leave this demo conversation and switch channels? Saved leads and published repairs will stay.'))lab.abandon();
-      else return;
-    }
     choose(b.textContent);
   };
   $('pick').onchange=()=>choose(channel);
@@ -253,8 +290,9 @@
       note('Transcribing locally…');
       try{const r=await decode(await (await fetch('sample.mp3?studio=1')).blob());finish(r.text,'Local Vosk',r.confidence)}catch{finish()}
     };
-    audio.onerror=()=>finish();
-    try{await audio.play()}catch{finish()}
+    const fallback=()=>finish(requests.release,'Prepared sample transcript');
+    audio.onerror=fallback;
+    try{await audio.play()}catch{fallback()}
   };
   $('stop').onclick=()=>stopCapture?.();
   $('mic').onclick=async()=>{
@@ -292,3 +330,4 @@
   }).catch(()=>{});
   choose(channel);register();
 })();
+
