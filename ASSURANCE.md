@@ -8,10 +8,14 @@ Under an unavailable provider or contradictory receipt, a case enters the specia
 
 Commercial decisions are default-deny, separate and revocable, and require verified outcome plus customer confirmation. A deterministic holdout is used in the Python engine; no offer is delivered, revenue estimated or external CRM connected. Genesis requires evidence, confirmation and distinct synthetic QA/risk reviewers. It records a reviewed candidate, never automatically publishes it. This is not real identity authentication, independent human sign-off or candidate-specific negative-test certification.
 
+## Guided public lab
+The public Assurance Lab opens with three recommended failure scenarios and a single policy-checked next action. Additional failure scenarios, consent, reviews, SLA fallback and case history are available in the dropdown and technical evidence panel. The guided UI uses the unchanged browser case engine; the local Python tests are separate.
+
 ## Reproduce
 ```sh
 python -m unittest test_assurance -v
 node test_assurance.js
+node test_assurance_guide.js
 # With the existing Python dependencies installed:
 AURALIS_ASSURANCE_DIR=/tmp/auralis-assurance uvicorn server:app --host 127.0.0.1
 curl -X POST 'http://127.0.0.1:8000/assurance-api/cases?scenario=lost_ack'
